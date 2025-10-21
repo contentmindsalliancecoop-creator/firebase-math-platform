@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MateUp: Tu App de Matemáticas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/course_styles.css"> 
+    <style>
+        /* La clase spinner ya está definida en course_styles.css */
+        /* La clase disabled-link también está en course_styles.css */
+    </style>
+</head>
+<body>
+
+    <header class="course-header">
+        <div class="container flex justify-between items-center">
+            <div class="logo">CONTENTMINDS</div>
+            <a href="../index.html" class="back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h17.25" />
+                </svg>
+                Volver al Inicio
+            </a>
+        </div>
+    </header>
+
+    <main class="course-content">
+        <div class="container">
+            <div class="flex items-center mb-4">
+                <img src="../img/Logo4.png" alt="Logo MateUp" class="w-20 h-20 mr-4 object-contain">
+                <h1 class="text-5xl font-extrabold">MateUp: Tu App de Matemáticas</h1>
+            </div>
+            <p class="subtitle">¡Lleva tus habilidades matemáticas al siguiente nivel!</p>
+            
+            <p>MateUp es la aplicación móvil diseñada para Android que transforma el aprendizaje de las matemáticas. Desde aritmética básica hasta cálculo avanzado, MateUp ofrece ejercicios interactivos, lecciones personalizadas, y un seguimiento de tu progreso para que domines cualquier concepto matemático a tu propio ritmo.</p>
+
+            <div class="course-card">
+                <h2>Descarga la aplicación:</h2>
+                <p>Mantente al día con la última versión de MateUp. ¡Descárgala ahora mismo en tu dispositivo Android!</p>
+                <a id="mateup-download-link" href="#" class="btn-primary mt-4 disabled-link">
+                    <svg class="spinner w-5 h-5 inline-block mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> <span>Buscando APK...</span>
+                </a>
+                <p class="text-sm mt-2">Versión <span id="mateup-version">Buscando...</span></p>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="course-footer">
+        <p>&copy; 2025 ContentMinds. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Lógica de modo oscuro consistente con index.html
+            const body = document.body;
+            const savedTheme = localStorage.getItem('theme'); // 'light-mode' o null (para modo oscuro)
+
+            if (savedTheme === 'light-mode') {
+                body.classList.add('light-mode');
+            } else {
+                body.classList.remove('light-mode'); // Asegura que esté en modo oscuro por defecto
+            }
+
+            // SCRIPT AUTOMÁTICO PARA BUSCAR EL ÚLTIMO RELEASE DE MATEUP (en esta página)
+            const owner = 'contentmindsalliancecoop-creator';
+            const repo = 'attempt4'; // Asegúrate que este sea el nombre correcto del repo de MateUp
+            const apiUrl = `https://api.github.com/repos/${owner}/${repo}/releases/latest`;
+
+            const downloadLink = document.getElementById('mateup-download-link');
+            const versionSpan = document.getElementById('mateup-version');
+            
+            if (downloadLink && versionSpan) {
+                // El spinner inicial y el texto "Buscando APK..." ya están en el HTML.
+                // Aquí solo necesitamos hacer la petición.
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`Error de red: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        const apkAsset = data.assets.find(asset => asset.name.endsWith('.apk'));
+
+                        if (apkAsset) {
+                            downloadLink.href = apkAsset.browser_download_url;
+                            downloadLink.innerHTML = `Descargar APK <span class="ml-2">&rarr;</span>`;
+                            downloadLink.classList.remove('disabled-link');
+                            versionSpan.textContent = data.tag_name;
+                        } else {
+                            throw new Error('No se encontró un archivo .apk en el último release.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error al buscar el release:', error);
+                        downloadLink.innerHTML = `No disponible`;
+                        downloadLink.classList.add('disabled-link'); // Asegurarse de que esté deshabilitado si falla
+                        versionSpan.textContent = 'Error';
+                    });
+            }
+        });
+    </script>
+</body>
+</html>

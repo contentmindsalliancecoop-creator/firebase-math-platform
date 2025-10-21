@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@latest/dist/umd/supabase.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    
+    <style>
+        :root {
+            --color-bg-body: #121212; --color-bg-card: #1E1E1E; --color-bg-nav: #181818;
+            --color-text-primary: #FFFFFF; --color-text-secondary: #B3B3B3; --color-border: #2c2c2c;
+            --color-accent-main: #1DB954; --color-accent-hover: #1ED760; --color-danger: #e04e4e;
+            --color-success: #1DB954; --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--color-bg-body); color: var(--color-text-primary); margin: 0; transition: background-color 0.3s, color 0.3s; }
+        .hidden { display: none !important; }
+        .page-loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--color-bg-body); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+        .page-loader .spinner { border: 4px solid rgba(255, 255, 255, 0.2); border-top: 4px solid var(--color-accent-main); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .dashboard-layout { display: flex; min-height: 100vh; }
+        .dashboard-nav { width: 240px; background-color: var(--color-bg-nav); padding: 2rem 1rem; display: flex; flex-direction: column; border-right: 1px solid var(--color-border); flex-shrink: 0; }
+        .dashboard-main { flex-grow: 1; padding: 2rem; max-width: 1200px; margin: 0 auto; min-width: 0; }
+        .dashboard-nav h1 { font-size: 1.5rem; color: var(--color-accent-main); margin: 0 0 2rem 0; text-align: center; }
+        .nav-links { list-style: none; padding: 0; margin: 0; }
+        .nav-links li button { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; color: var(--color-text-secondary); text-align: left; padding: 1rem; font-size: 1rem; border-radius: 8px; cursor: pointer; transition: background-color 0.2s; }
+        .nav-links li button:hover { background-color: var(--color-border); color: var(--color-text-primary); }
+        .nav-links li button.active { background-color: var(--color-accent-main); color: #000; font-weight: 700; }
+        .logout-btn-container { margin-top: auto; }
+        #logoutBtn { width: 100%; background-color: var(--color-danger); color: white; }
+        .content-section { background-color: var(--color-bg-card); padding: 2rem; border-radius: 12px; box-shadow: var(--shadow-card); }
+        .content-section h2 { margin-top: 0; font-size: 2rem; color: var(--color-text-primary); border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        .controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        button, select { border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 600; padding: 0.7rem 1.2rem; background-color: #333; color: var(--color-text-secondary); }
+        .primary-btn { background-color: var(--color-accent-main); color: #000; }
+        .class-list-item { display: flex; justify-content: space-between; align-items: center; background-color: var(--color-bg-body); padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid var(--color-accent-main); cursor: pointer; transition: background-color 0.2s; }
+        .class-list-item:hover { background-color: var(--color-border); }
+        .class-info h3 { margin: 0; font-size: 1.3rem; }
+        .topic-group { margin-bottom: 1.5rem; background-color: #181818; border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; }
+        .topic-header { background-color: #2a2a2a; padding: 1rem 1.5rem; margin: 0; font-size: 1.2rem; }
+        .level-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-top: 1px solid var(--color-border); transition: background-color 0.2s; cursor: pointer; }
+        .level-item:hover { background-color: #282828; }
+        .level-info { flex-grow: 1; display: flex; align-items: center; gap: 15px; }
+        .level-info .status-icon { font-size: 1.2rem; }
+        .level-title { font-weight: 600; }
+        .level-score { color: var(--color-text-secondary); font-size: 0.85em; }
+        .play-icon { font-size: 1.5rem; color: var(--color-accent-main); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .chart-card { background-color: var(--color-bg-body); padding: 1.5rem; border-radius: 10px; }
+        #stats-filter-container select { padding: 8px 12px; }
+        .progress-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+        .progress-table th, .progress-table td { padding: 12px 15px; border-bottom: 1px solid var(--color-border); text-align: left; }
+        .progress-table thead th { background-color: #2a2a2a; font-weight: 600; }
+        .progress-table .status-icon { font-size: 1.2rem; text-align: center; }
+        .score-display { font-weight: 700; font-size: 1.1rem; }
+        #quizSection .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        #quizProgressBarContainer { width: 100%; background-color: #333; border-radius: 5px; height: 10px; margin-bottom: 2rem; }
+        #quizProgressBar { width: 0%; height: 10px; background-color: var(--color-accent-main); border-radius: 5px; transition: width 0.5s; }
+        .question-text { font-size: 1.8rem; margin: 1rem 0; text-align: center; }
+        .answer-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 800px; margin: auto; }
+        .answer-option { background-color: var(--color-bg-body); padding: 1rem; border-radius: 8px; text-align: center; font-size: 1.1rem; width: 100%; cursor: pointer; transition: all 0.2s; border: 2px solid var(--color-border); box-sizing: border-box; }
+        .answer-option:hover:not(.disabled) { background-color: var(--color-border); border-color: var(--color-accent-main); }
+        .answer-option.disabled { cursor: not-allowed; opacity: 0.7; }
+        .answer-correct { background-color: var(--color-success) !important; color: #000; border-color: var(--color-success) !important; }
+        .answer-incorrect { background-color: var(--color-danger) !important; color: white; border-color: var(--color-danger) !important; }
+        .image-wrapper { position: relative; max-width: 250px; margin: 1.5rem auto; }
+        .image-wrapper img { max-width: 100%; height: auto; border-radius: 8px; display: block; border: 1px solid var(--color-border); }
+        .fullscreen-btn { position: absolute; top: 10px; right: 10px; background-color: rgba(0,0,0,0.6); color: white; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-size: 0.8rem; }
+        .modal { display: none; position: fixed; z-index: 1001; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
+        .modal-content { background-color: var(--color-bg-card); padding: 2rem; border-radius: 12px; width: 90%; max-width: 500px; box-shadow: var(--shadow-card); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        .close-btn { background: none; font-size: 2rem; line-height: 1; }
+        #imageFullscreenModal .modal-content-img { margin: auto; display: block; max-width: 90%; max-height: 90%; border-radius: 8px; }
+        #closeImageModalBtn { position: absolute; top: 20px; right: 35px; color: #f1f1f1; font-size: 40px; font-weight: bold; }
+
+        /* === ESTILOS PARA EL TEMA CLARO === */
+        body.light-theme {
+            --color-bg-body: #f0f2f5; --color-bg-card: #ffffff; --color-bg-nav: #ffffff;
+            --color-text-primary: #1c1e21; --color-text-secondary: #65676b;
+            --color-border: #e0e0e0; --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        .theme-toggle-container { margin-top: auto; padding-bottom: 1rem; }
+        #themeToggleBtn { width: 100%; display: flex; align-items: center; gap: 10px; background: none; color: var(--color-text-secondary); font-size: 1rem; padding: 1rem; border-radius: 8px; }
+        #themeToggleBtn:hover { background-color: var(--color-border); color: var(--color-text-primary); }
+        
+        /* AJUSTES PARA ELEMENTOS EN TEMA CLARO */
+        .light-theme .primary-btn, .light-theme .nav-links li button.active { color: #ffffff; }
+        .light-theme #themeToggleBtn, .light-theme select, .light-theme button { background-color: #e9e9e9; color: var(--color-text-secondary); }
+        .light-theme .primary-btn { background-color: var(--color-accent-main); color: white; }
+        
+        .light-theme .topic-group { background-color: var(--color-bg-card); border-color: var(--color-border); }
+        .light-theme .topic-header { background-color: #f7f7f7; }
+        .light-theme .level-item:hover { background-color: #f0f2f5; }
+        .light-theme .progress-table thead th { background-color: #f7f7f7; }
+        .light-theme .page-loader { background-color: var(--color-bg-body); }
+        /* === ESTILOS PARA LA PANTALLA DE RESULTADOS === */
+#quizResultsSection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.results-grid {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.result-stat-item {
+    background-color: var(--color-bg-body);
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 150px;
+}
+.result-stat-item span {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+}
+.result-stat-item strong {
+    color: var(--color-text-primary);
+    font-size: 1.8rem;
+}
+.results-actions {
+    display: flex;
+    gap: 1rem;
+}
+.stats-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+.stat-card {
+    background-color: var(--color-bg-body);
+    padding: 1.5rem;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.stat-card i {
+    font-size: 2rem;
+    color: var(--color-accent-main);
+}
+.stat-card-title {
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+}
+.stat-card-info strong {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+    </style>
+</head>
+<body>
+    <div class="page-loader" id="pageLoader"><div class="spinner"></div></div>
+
+    <div class="dashboard-layout hidden" id="dashboardLayout">
+        <nav class="dashboard-nav">
+            <h1>Panel Estudiante</h1>
+            <ul class="nav-links">
+                <li><button id="navClassesBtn" class="nav-btn active" data-section="classesSection"><i class="fa-solid fa-school"></i> Mis Clases</button></li>
+                <li><button id="navStatsBtn" class="nav-btn" data-section="statsSection"><i class="fa-solid fa-chart-line"></i> Mis Estadísticas</button></li>
+            </ul>
+            
+            <div class="theme-toggle-container">
+                <button id="themeToggleBtn" title="Cambiar tema">
+                    <i class="fa-solid fa-moon"></i> <span>Tema Oscuro</span>
+                </button>
+            </div>
+            
+            <div class="logout-btn-container"><button id="logoutBtn">Cerrar Sesión</button></div>
+        </nav>
+        
+        <main class="dashboard-main">
+            <section id="classesSection" class="content-section">
+                <div class="controls"><h2>Mis Clases</h2><button id="showJoinClassModalBtn" class="primary-btn">+ Unirse a una Clase</button></div>
+                <p id="welcomeMessage" style="color: var(--color-text-secondary); margin-top: -1rem; margin-bottom: 1.5rem;"></p>
+                <div id="classListContainer"></div>
+            </section>
+            
+            <section id="levelsSection" class="content-section hidden">
+                <div class="controls"><button id="backToClassesBtn" class="secondary-btn">&larr; Volver</button><h2 id="classDetailHeader" style="margin:0;padding:0;border:none;text-align:right;"></h2></div>
+                <div id="levelsListContainer"></div>
+            </section>
+            
+            <section id="statsSection" class="content-section hidden">
+                <div class="controls"><h2>Mis Estadísticas</h2><div id="stats-filter-container"><label for="classFilterDropdown">Filtrar por Clase: </label><select id="classFilterDropdown"></select></div></div>
+                <div class="stats-cards-grid">
+    <div class="stat-card">
+        <i class="fa-solid fa-star"></i>
+        <div class="stat-card-info">
+            <span class="stat-card-title">Puntaje Promedio</span>
+            <strong id="avgScoreStat">--</strong>
+        </div>
+    </div>
+    <div class="stat-card">
+        <i class="fa-solid fa-trophy"></i>
+        <div class="stat-card-info">
+            <span class="stat-card-title">Mejor Tema</span>
+            <strong id="bestTopicStat">--</strong>
+        </div>
+    </div>
+    <div class="stat-card">
+        <i class="fa-solid fa-bullseye"></i>
+        <div class="stat-card-info">
+            <span class="stat-card-title">Niveles Completados</span>
+            <strong id="levelsDoneStat">--</strong>
+        </div>
+    </div>
+</div>
+                <div id="statsContainer" class="stats-grid"></div>
+                <div id="detailedProgressContainer" style="margin-top: 2.5rem;"></div>
+            </section>
+
+            <section id="quizSection" class="content-section hidden">
+                <div class="quiz-header"><button id="backToLevelsBtn" class="secondary-btn">&larr; Salir</button><h2 id="quizTitle" style="margin:0;padding:0;border:none;"></h2><span id="questionCounter"></span></div>
+                <div id="quizProgressBarContainer"><div id="quizProgressBar"></div></div>
+                <div id="quizContent"><div id="questionImageContainer"></div><p class="question-text" id="currentQuestionText"></p><div id="answerOptionsContainer" class="answer-options-grid"></div></div>
+            </section>
+            <section id="quizResultsSection" class="content-section hidden" style="text-align: center;">
+    <img id="resultImage" src="" alt="Resultado del Nivel" style="max-width: 250px; height: auto; margin-bottom: 1.5rem; border-radius: 12px;">
+    
+    <h2 id="resultTitle" style="font-size: 2.5rem; margin-bottom: 1rem;">¡Nivel Completado!</h2>
+    <p id="resultSubtitle" style="color: var(--color-text-secondary); margin-top: -1rem; margin-bottom: 2rem; font-size: 1.1rem;"></p>
+
+    <div class="results-grid">
+        <div class="result-stat-item">
+            <span>Puntaje Obtenido</span>
+            <strong id="resultScore">8.5 / 10</strong>
+        </div>
+        <div class="result-stat-item">
+            <span>Tiempo Tardado</span>
+            <strong id="resultTime">01:32</strong>
+        </div>
+        <div class="result-stat-item">
+            <span>Dificultad</span>
+            <strong id="resultDifficulty" style="text-transform: capitalize;">Medium</strong>
+        </div>
+    </div>
+    
+    <div class="results-actions">
+        <button id="resultsRetryBtn" class="primary-btn">Reintentar Nivel</button>
+        <button id="resultsBackBtn" class="secondary-btn">Volver a Niveles</button>
+    </div>
+</section>
+        </main>
+    </div>
+    
+    <div id="joinClassModal" class="modal">
+        <div class="modal-content"><header class="modal-header"><h2>Unirse a Clase</h2><button id="closeJoinModalBtn" class="close-btn">&times;</button></header><form id="joinClassForm"><div class="form-group"><label for="classCodeInput">Código de 6 caracteres</label><input type="text" id="classCodeInput" placeholder="A1B2C3" maxlength="6" required style="width:100%;box-sizing:border-box;margin-top:0.5rem;padding:12px;border-radius:6px;border:1px solid var(--color-border);background-color:var(--color-bg-body);color:var(--color-text-primary);text-align:center;font-size:1.2rem;text-transform:uppercase;letter-spacing:2px;"></div><footer style="margin-top:2rem;display:flex;justify-content:flex-end;gap:1rem;"><button type="button" id="cancelJoinModalBtn" class="secondary-btn">Cancelar</button><button type="submit" class="primary-btn">Unirse</button></footer></form></div>
+    </div>
+    
+    <div id="levelCompletedModal" class="modal">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2 id="completedModalTitle">Nivel Completado</h2>
+                <button id="closeCompletedModalBtn" class="close-btn">&times;</button>
+            </header>
+            <p id="completedModalText" style="margin-top: 0; font-size: 1.1rem; color: var(--color-text-secondary);"></p>
+            <footer style="margin-top:2rem;display:flex;justify-content:flex-end;gap:1rem;">
+                <button id="cancelCompletedModalBtn" class="secondary-btn">Cerrar</button>
+                <button id="restartLevelBtn" class="primary-btn">Reiniciar Nivel</button>
+            </footer>
+        </div>
+    </div>
+    
+    <div id="imageFullscreenModal" class="modal"><span id="closeImageModalBtn">&times;</span><img class="modal-content-img" id="fullImage"></div>
+
+    <script>
+    const SUPABASE_URL = 'https://qiopngykkrpndatbywcm.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpb3BuZ3lra3JwbmRhdGJ5d2NtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3Nzg2MjgsImV4cCI6MjA3NTM1NDYyOH0.oN-LPkECH4V_9y20F4zPvlRlMVOAe0_pb5QQqLyf1zA';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // --- ESTADO GLOBAL Y SELECTORES ---
+    let currentUser = null, currentClassId = null, currentClassName = '', quizState = {}, studentClassesCache = [];
+    const pageLoader = document.getElementById('pageLoader'), dashboardLayout = document.getElementById('dashboardLayout');
+    const contentSections = document.querySelectorAll('.content-section');
+    const levelCompletedModal = document.getElementById('levelCompletedModal');
+
+    // --- INICIALIZACIÓN ---
+    document.addEventListener('DOMContentLoaded', async () => {
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        applyTheme(savedTheme);
+        try {
+            const { data: { user }, error: authError } = await supabase.auth.getUser();
+            if (authError || !user) { window.location.href = 'index.html'; return; }
+            currentUser = user;
+            const { data: profile, error: profileError } = await supabase.from('profiles').select('role, full_name').eq('id', user.id).single();
+            if (profileError || !profile || profile.role !== 'student') { await supabase.auth.signOut(); window.location.href = 'index.html?error=access_denied'; return; }
+            initializeApp(profile.full_name);
+        } catch (e) { console.error('Error en la inicialización:', e); pageLoader.classList.add('hidden'); }
+    });
+
+    function initializeApp(fullName) {
+        pageLoader.classList.add('hidden'); dashboardLayout.classList.remove('hidden');
+        document.getElementById('welcomeMessage').textContent = `¡Hola, ${fullName.split(' ')[0]}!`;
+        setupEventListeners(); switchView('classesSection');
+    }
+
+    function setupEventListeners() {
+        document.getElementById('logoutBtn').addEventListener('click', async () => { await supabase.auth.signOut(); window.location.href = 'index.html'; });
+        document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => switchView(button.dataset.section)));
+        document.getElementById('backToClassesBtn').addEventListener('click', () => switchView('classesSection'));
+        document.getElementById('backToLevelsBtn').addEventListener('click', () => showLevelsForClass(currentClassId, currentClassName));
+        document.getElementById('showJoinClassModalBtn').addEventListener('click', () => document.getElementById('joinClassModal').style.display = 'flex');
+        document.getElementById('closeJoinModalBtn').addEventListener('click', () => document.getElementById('joinClassModal').style.display = 'none');
+        document.getElementById('cancelJoinModalBtn').addEventListener('click', () => document.getElementById('joinClassModal').style.display = 'none');
+        document.getElementById('joinClassForm').addEventListener('submit', handleJoinClass);
+        document.getElementById('closeImageModalBtn').addEventListener('click', closeImageModal);
+        document.getElementById('imageFullscreenModal').addEventListener('click', (e) => { if (e.target.id === 'imageFullscreenModal') closeImageModal(); });
+        document.getElementById('themeToggleBtn').addEventListener('click', () => { const isLight = document.body.classList.contains('light-theme'); const newTheme = isLight ? 'dark' : 'light'; localStorage.setItem('theme', newTheme); applyTheme(newTheme); });
+        document.getElementById('closeCompletedModalBtn').addEventListener('click', () => levelCompletedModal.style.display = 'none');
+        document.getElementById('cancelCompletedModalBtn').addEventListener('click', () => levelCompletedModal.style.display = 'none');
+        document.getElementById('resultsRetryBtn').addEventListener('click', () => startQuiz(quizState.levelId));
+    document.getElementById('resultsBackBtn').addEventListener('click', () => showLevelsForClass(currentClassId, currentClassName));
+    }
+
+    function switchView(sectionIdToShow) {
+        contentSections.forEach(section => section.classList.toggle('hidden', section.id !== sectionIdToShow));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.section === sectionIdToShow));
+        if (sectionIdToShow === 'classesSection') fetchStudentClasses();
+        else if (sectionIdToShow === 'statsSection') fetchStudentStats();
+    }
+
+    // --- GESTIÓN DE CLASES ---
+    async function fetchStudentClasses() {
+        const container = document.getElementById('classListContainer');
+        container.innerHTML = '<p>Cargando tus clases...</p>';
+        const { data, error } = await supabase.from('class_members').select('classes(*)').eq('student_id', currentUser.id);
+        if (error) { container.innerHTML = `<p style="color:var(--color-danger)">Error al cargar clases.</p>`; return; }
+        const classes = data.map(item => item.classes).filter(Boolean);
+        studentClassesCache = classes;
+        if (classes.length === 0) { container.innerHTML = '<p style="color:var(--color-text-secondary)">Aún no estás en ninguna clase.</p>'; return; }
+        container.innerHTML = classes.map(cls => `<div class="class-list-item" data-class-id="${cls.id}" data-class-name="${cls.class_name}"><div class="class-info"><h3>${cls.class_name}</h3></div><i class="fas fa-chevron-right"></i></div>`).join('');
+        document.querySelectorAll('.class-list-item').forEach(item => {
+            item.addEventListener('click', (e) => { const { classId, className } = e.currentTarget.dataset; showLevelsForClass(classId, className); });
+        });
+    }
+    
+    async function handleJoinClass(e) {
+        e.preventDefault(); const code = document.getElementById('classCodeInput').value.toUpperCase().trim(); if (!code) return;
+        const { data: cls, error } = await supabase.from('classes').select('id, class_name').eq('class_code', code).single();
+        if (error || !cls) { alert('Código de clase inválido.'); return; }
+        const { count } = await supabase.from('class_members').select('*', { count: 'exact' }).match({ student_id: currentUser.id, class_id: cls.id });
+        if (count > 0) { alert(`Ya estás en la clase "${cls.class_name}".`); return; }
+        const { error: insertError } = await supabase.from('class_members').insert({ student_id: currentUser.id, class_id: cls.id });
+        if (insertError) { alert('Error al unirte: ' + insertError.message); } 
+        else { alert(`¡Te uniste a "${cls.class_name}"!`); document.getElementById('joinClassModal').style.display = 'none'; document.getElementById('joinClassForm').reset(); fetchStudentClasses(); }
+    }
+
+    // --- GESTIÓN DE NIVELES ---
+    function showLevelsForClass(classId, className) {
+        currentClassId = classId; currentClassName = className;
+        document.getElementById('classDetailHeader').textContent = `Contenido de: ${className}`;
+        switchView('levelsSection'); fetchClassLevels(classId);
+    }
+
+    // REEMPLAZA tus funciones antiguas con este bloque completo
+
+async function fetchClassLevels(classId) {
+    const container = document.getElementById('levelsListContainer');
+    container.innerHTML = '<p>Cargando contenido...</p>';
+
+    try {
+        // Llamamos a nuestro "ayudante inteligente" en la base de datos
+        const { data: levelsWithProgress, error } = await supabase.rpc('get_student_progress_for_class', {
+            student_uuid: currentUser.id,
+            target_class_id: classId
+        });
+
+        if (error) throw error;
+        
+        // Enviamos los datos directamente a la función que renderiza
+        renderLevelsByTopic(levelsWithProgress);
+
+    } catch (error) {
+        console.error("Error cargando niveles con RPC:", error);
+        container.innerHTML = `<p style="color:var(--color-danger)">Error al cargar el contenido de la clase.</p>`;
+    }
+}
+
+function renderLevelsByTopic(levels) {
+    const container = document.getElementById('levelsListContainer');
+    if (!levels || levels.length === 0) {
+        container.innerHTML = '<p style="color:var(--color-text-secondary)">No hay contenido asignado a esta clase.</p>';
+        return;
+    }
+    
+    // Agrupamos los niveles por tema
+    const topics = levels.reduce((acc, level) => {
+        const topic = level.topic_name || 'Otros';
+        if (!acc[topic]) acc[topic] = [];
+        acc[topic].push(level);
+        return acc;
+    }, {});
+    
+    container.innerHTML = Object.entries(topics).map(([topicName, levelsInTopic]) => {
+        const levelsHtml = levelsInTopic.map(level => {
+            const score = level.highest_score;
+            const isCompleted = level.is_completed;
+            
+            return `<div class="level-item" 
+                         data-level-id="${level.level_id}" 
+                         data-level-title="${level.level_title}"
+                         data-completed="${isCompleted}"
+                         data-score="${score.toFixed(1)}">
+                <div class="level-info">
+                    <span class="status-icon" style="color:${isCompleted ? 'var(--color-success)' : 'var(--color-text-secondary)'};">
+                        <i class="fas fa-${isCompleted ? 'check-circle' : 'circle'}"></i>
+                    </span>
+                    <div>
+                        <span class="level-title">${level.level_title}</span>
+                        <p class="level-score">Puntuación: ${score.toFixed(1)} / 10 | Dificultad: ${level.level_difficulty}</p>
+                    </div>
+                </div>
+                <i class="fas fa-play play-icon"></i>
+            </div>`;
+        }).join('');
+        return `<div class="topic-group"><h3 class="topic-header">${topicName}</h3>${levelsHtml}</div>`;
+    }).join('');
+
+    // Re-asignamos los event listeners a los nuevos elementos creados
+    document.querySelectorAll('.level-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            const target = e.currentTarget;
+            if (target.dataset.completed === 'true' && parseFloat(target.dataset.score) >= 5.0) {
+                showCompletedModal(target.dataset.levelId, target.dataset.levelTitle, target.dataset.score);
+            } else {
+                startQuiz(target.dataset.levelId);
+            }
+        });
+    });
+}
+    
+    function showCompletedModal(levelId, title, score) {
+        document.getElementById('completedModalTitle').textContent = title;
+        document.getElementById('completedModalText').textContent = `Nivel completado, tu puntuación guardada es: ${score} / 10`;
+        const restartBtn = document.getElementById('restartLevelBtn');
+        const newRestartBtn = restartBtn.cloneNode(true);
+        restartBtn.parentNode.replaceChild(newRestartBtn, restartBtn);
+        newRestartBtn.addEventListener('click', () => {
+            levelCompletedModal.style.display = 'none';
+            startQuiz(levelId);
+        });
+        levelCompletedModal.style.display = 'flex';
+    }
+
+    // --- SECCIÓN DE ESTADÍSTICAS ---
+    async function fetchStudentStats() {
+        const statsContainer = document.getElementById('statsContainer');
+        statsContainer.innerHTML = '<p>Cargando filtros...</p>';
+        document.getElementById('detailedProgressContainer').innerHTML = '';
+        const dropdown = document.getElementById('classFilterDropdown');
+        dropdown.innerHTML = '<option value="all">-- Todas las Clases --</option>';
+        studentClassesCache.forEach(cls => { dropdown.innerHTML += `<option value="${cls.id}">${cls.class_name}</option>`; });
+        if (!dropdown.onchange) { dropdown.onchange = (e) => calculateAndRenderStats(e.target.value === 'all' ? null : e.target.value); }
+        calculateAndRenderStats(null);
+    }
+
+    async function calculateAndRenderStats(classId) {
+        const statsContainer = document.getElementById('statsContainer'), detailContainer = document.getElementById('detailedProgressContainer');
+        statsContainer.innerHTML = '<p>Calculando estadísticas...</p>'; detailContainer.innerHTML = '';
+        try {
+            const classIdsToQuery = classId ? [classId] : studentClassesCache.map(c => c.id);
+            if (classIdsToQuery.length === 0) {
+                statsContainer.innerHTML = `<p style="color:var(--color-text-secondary)">No hay clases seleccionadas.</p>`; return;
+            }
+            const { data: assignedLevels, error: assignedLevelsError } = await supabase.from('class_levels').select('level_id').in('class_id', classIdsToQuery);
+            if (assignedLevelsError) throw assignedLevelsError;
+            const totalAssignedLevels = [...new Set(assignedLevels.map(l => l.level_id))].length;
+            const levelIds = assignedLevels.map(l => l.level_id);
+
+            if (levelIds.length === 0) {
+                statsContainer.innerHTML = `<p style="color:var(--color-text-secondary)">No hay niveles asignados en esta clase.</p>`; return;
+            }
+            const { data: progressData, error: progressError } = await supabase.from('student_progress').select('score, completed_at, level_id, attempt_number').eq('student_id', currentUser.id).in('level_id', levelIds);
+            if (progressError) throw progressError;
+
+            const uniqueProgressMap = new Map();
+            progressData.forEach(p => {
+                if (!uniqueProgressMap.has(p.level_id) || p.score > uniqueProgressMap.get(p.level_id).score) {
+                    uniqueProgressMap.set(p.level_id, p);
+                }
+                
+            });
+            const uniqueProgress = Array.from(uniqueProgressMap.values());
+            
+            if (uniqueProgress.length === 0) { statsContainer.innerHTML = `<p style="color:var(--color-text-secondary)">Aún no hay progreso para esta selección.</p>`; return; }
+
+            const uniqueLevelIds = uniqueProgress.map(p => p.level_id);
+            const { data: levelsData, error: levelsError } = await supabase.from('library_levels').select('id, title, library_topics(name)').in('id', uniqueLevelIds);
+            if (levelsError) throw levelsError;
+            const levelInfoMap = new Map(levelsData.map(l => [l.id, { title: l.title, topicName: l.library_topics?.name || 'Otros' }]));
+            
+            uniqueProgress.forEach(p => { const info = levelInfoMap.get(p.level_id); if (info) { p.level_title = info.title; p.topic_name = info.topicName; } });
+            
+            const topicScores = {};
+            uniqueProgress.forEach(p => { if (!p.topic_name) return; if (!topicScores[p.topic_name]) topicScores[p.topic_name] = { totalScore: 0, count: 0 }; topicScores[p.topic_name].totalScore += p.score; topicScores[p.topic_name].count++; });
+            const topicLabels = Object.keys(topicScores);
+            const topicAvgs = topicLabels.map(label => parseFloat((topicScores[label].totalScore / topicScores[label].count).toFixed(1)));
+            
+            const levelsCompleted = uniqueProgress.filter(p => p.completed_at).length;
+            const completionPercentage = totalAssignedLevels > 0 ? Math.round((levelsCompleted / totalAssignedLevels) * 100) : 0;
+            // --- CÓDIGO NUEVO PARA LAS TARJETAS ---
+        const totalScores = uniqueProgress.reduce((sum, p) => sum + p.score, 0);
+        const avgScore = uniqueProgress.length > 0 ? (totalScores / uniqueProgress.length).toFixed(1) : '0.0';
+        
+        let bestTopic = '--';
+        if (topicLabels.length > 0) {
+            const maxAvg = Math.max(...topicAvgs);
+            bestTopic = topicLabels[topicAvgs.indexOf(maxAvg)];
+        }
+
+        document.getElementById('avgScoreStat').textContent = `${avgScore} / 10`;
+        document.getElementById('bestTopicStat').textContent = bestTopic;
+        document.getElementById('levelsDoneStat').textContent = `${levelsCompleted} / ${totalAssignedLevels}`;
+        // --- FIN DEL CÓDIGO NUEVO ---
+            statsContainer.innerHTML = `<div id="barChartContainer" class="chart-card"></div><div id="radialChartContainer" class="chart-card"></div>`;
+            renderApexBarChart(topicLabels, topicAvgs);
+            renderApexRadialChart(completionPercentage, levelsCompleted, totalAssignedLevels);
+            renderDetailedProgress(uniqueProgress);
+            
+        } catch (error) { console.error("Error al calcular estadísticas:", error); statsContainer.innerHTML = `<p style="color:var(--color-danger)">Error al cargar estadísticas.</p>`; }
+    }
+
+    function renderDetailedProgress(progressData) {
+    const container = document.getElementById('detailedProgressContainer');
+    const progressByTopic = progressData.reduce((acc, p) => {
+        if (p.topic_name) {
+            if (!acc[p.topic_name]) acc[p.topic_name] = [];
+            acc[p.topic_name].push(p);
+        }
+        return acc;
+    }, {});
+
+    let tableHtml = '<h3>Progreso Detallado por Nivel</h3>';
+
+    for (const topic in progressByTopic) {
+        tableHtml += `
+            <div class="topic-group">
+                <h4 class="topic-header">${topic}</h4>
+                <table class="progress-table">
+                    <thead>
+                        <tr>
+                            <th style="width:50%">Nivel</th>
+                            <th>Puntuación</th>
+                            <th style="text-align:center">Intentos</th>
+                            <th style="text-align:center">Completado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${progressByTopic[topic].map(p => `
+                            <tr>
+                                <td>${p.level_title}</td>
+                                <td><span class="score-display">${p.score?.toFixed(1) || '0.0'}</span> / 10</td>
+                                <td style="text-align:center;">${p.attempt_number || 1}</td>
+                                <td class="status-icon">${p.completed_at ? '<i class="fas fa-check-circle" style="color:var(--color-success)"></i>' : '<i class="fas fa-circle" style="color:var(--color-text-secondary)"></i>'}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>`;
+    }
+    container.innerHTML = tableHtml;
+}
+
+    // --- GESTIÓN DE GRÁFICAS ---
+    function renderApexBarChart(labels, data) {
+        const el = document.querySelector("#barChartContainer"); if(!el) return;
+        el.innerHTML = "";
+        const isLightTheme = document.body.classList.contains('light-theme');
+        const options = { series: [{ name: 'Punt. Promedio', data: data }], chart: { type: 'bar', height: 350, toolbar: { show: false }, foreColor: isLightTheme ? '#333' : '#B3B3B3' }, theme: { mode: isLightTheme ? 'light' : 'dark' }, plotOptions: { bar: { borderRadius: 4, horizontal: true } }, colors: ['#1DB954'], dataLabels: { enabled: false }, xaxis: { categories: labels, max: 10 }, grid: { borderColor: isLightTheme ? '#e0e0e0' : '#2c2c2c' }, title: { text: 'Rendimiento por Tema', align: 'center', style: { fontSize: '16px', color: isLightTheme ? '#1c1e21' : '#FFFFFF' } } };
+        const chart = new ApexCharts(el, options); chart.render();
+    }
+    function renderApexRadialChart(percentage, completed, total) {
+        const el = document.querySelector("#radialChartContainer"); if(!el) return;
+        el.innerHTML = "";
+        const isLightTheme = document.body.classList.contains('light-theme');
+        const options = { series: [percentage], chart: { type: 'radialBar', height: 350, foreColor: isLightTheme ? '#333' : '#B3B3B3' }, theme: { mode: isLightTheme ? 'light' : 'dark' }, plotOptions: { radialBar: { hollow: { margin: 15, size: '70%' }, dataLabels: { name: { fontSize: '20px' }, value: { fontSize: '30px', color: isLightTheme ? '#1c1e21' : '#FFFFFF' }, total: { show: true, label: 'Completado', color: '#1DB954', formatter: () => `${completed} de ${total}` } } } }, stroke: { lineCap: 'round' }, labels: ['Progreso'], colors: ['#1DB954'], title: { text: 'Progreso de Niveles', align: 'center', style: { fontSize: '16px', color: isLightTheme ? '#1c1e21' : '#FFFFFF' } } };
+        const chart = new ApexCharts(el, options); chart.render();
+    }
+
+    // --- GESTIÓN DE QUIZ ---
+    async function startQuiz(levelId) {
+    pageLoader.classList.remove('hidden');
+    // --- MODIFICACIÓN: Añade 'difficulty' al select ---
+    const { data, error } = await supabase.from('library_levels').select('content, title, difficulty').eq('id', levelId).single();
+        
+        if (error || !data || !data.content?.questions || data.content.questions.length === 0) {
+            pageLoader.classList.add('hidden');
+            alert('No se pudieron cargar las preguntas para este nivel. Puede que esté vacío o dañado.');
+            console.error('Error al cargar preguntas:', error || 'Contenido vacío');
+            return;
+        }
+        const questions = data.content.questions.map(q => {
+            const allOptions = [...q.options];
+            const correctOptionText = allOptions[q.correctAnswer - 1];
+            allOptions.sort(() => Math.random() - 0.5);
+            return { text: q.text, image_url: q.imageUrl, options: allOptions, correct_option: correctOptionText };
+        });
+        quizState = { 
+        levelId, 
+        questions, 
+        currentQuestionIndex: 0, 
+        score: 0,
+        difficulty: data.difficulty, // <-- AÑADE ESTA LÍNEA
+        startTime: new Date()        // <-- AÑADE ESTA LÍNEA
+    };
+        document.getElementById('quizTitle').textContent = data.title;
+    switchView('quizSection'); 
+    renderQuestion();
+    pageLoader.classList.add('hidden');
+    }
+    
+    function renderQuestion() {
+        const { quizProgressBar, questionCounter, currentQuestionText, questionImageContainer, answerOptionsContainer } = 
+            { quizProgressBar: document.getElementById('quizProgressBar'), questionCounter: document.getElementById('questionCounter'), currentQuestionText: document.getElementById('currentQuestionText'), questionImageContainer: document.getElementById('questionImageContainer'), answerOptionsContainer: document.getElementById('answerOptionsContainer') };
+        
+        const progress = (quizState.currentQuestionIndex / quizState.questions.length) * 100;
+        quizProgressBar.style.width = `${progress}%`;
+        const q = quizState.questions[quizState.currentQuestionIndex];
+        questionCounter.textContent = `Pregunta ${quizState.currentQuestionIndex + 1} de ${quizState.questions.length}`;
+        currentQuestionText.textContent = q.text; answerOptionsContainer.innerHTML = '';
+        questionImageContainer.innerHTML = q.image_url ? `<div class="image-wrapper"><img src="${q.image_url}" alt="Imagen"><button class="fullscreen-btn" data-img-src="${q.image_url}">🔍 Ver</button></div>` : '';
+        if (q.image_url) document.querySelector('.fullscreen-btn').addEventListener('click', openImageModal);
+        q.options.forEach(option => { const btn = document.createElement('button'); btn.className = 'answer-option'; btn.textContent = option; btn.onclick = () => handleAnswerClick(option, q.correct_option); answerOptionsContainer.appendChild(btn); });
+    }
+    
+    function handleAnswerClick(selectedOption, correctOption) {
+        document.querySelectorAll('.answer-option').forEach(btn => { btn.classList.add('disabled'); btn.onclick = null; if (btn.textContent === correctOption) btn.classList.add('answer-correct'); else if (btn.textContent === selectedOption) btn.classList.add('answer-incorrect'); });
+        if (selectedOption === correctOption) quizState.score++;
+        setTimeout(() => { quizState.currentQuestionIndex++; if (quizState.currentQuestionIndex < quizState.questions.length) renderQuestion(); else { document.getElementById('quizProgressBar').style.width = '100%'; finishQuiz(); } }, 1500);
+    }
+    
+    // === FUNCIÓN DE GUARDADO "A PRUEBA DE BALAS" (VERSIÓN FINAL) ===
+    // === FUNCIÓN DE GUARDADO "A PRUEBA DE BALAS" (VERSIÓN FINAL CORREGIDA) ===
+// Reemplaza toda tu función 'finishQuiz' con esta nueva versión
+async function finishQuiz() {
+    // --- LÓGICA DE GUARDADO (se ejecuta en segundo plano) ---
+    // Esta parte sigue intentando guardar el progreso como antes.
+    // Si falla, no detendrá la nueva pantalla de resultados.
+    (async () => {
+        try {
+            const { levelId, score, questions } = quizState;
+            const finalScore = parseFloat(((score / questions.length) * 10).toFixed(1));
+            const isCompleted = finalScore >= 5.0;
+
+            const { data: oldProgress, error: fetchError } = await supabase
+                .from('student_progress').select('id, score, completed_at, attempt_number')
+                .match({ student_id: currentUser.id, level_id: levelId }).maybeSingle();
+
+            if (fetchError) throw fetchError;
+
+            if (oldProgress) {
+                const scoreToSave = Math.max(oldProgress.score || 0, finalScore);
+                const completionDate = (isCompleted || oldProgress.completed_at) ? (oldProgress.completed_at || new Date().toISOString()) : null;
+                const newAttemptNumber = (oldProgress.attempt_number || 0) + 1;
+                await supabase.from('student_progress').update({
+                    score: scoreToSave, completed_at: completionDate, 
+                    attempt_number: newAttemptNumber, attempted_at: new Date().toISOString()
+                }).eq('id', oldProgress.id);
+                console.log("Progreso actualizado en segundo plano.");
+            } else {
+                await supabase.from('student_progress').insert({
+                    student_id: currentUser.id, level_id: levelId, score: finalScore,
+                    completed_at: isCompleted ? new Date().toISOString() : null,
+                    attempt_number: 1, attempted_at: new Date().toISOString()
+                });
+                console.log("Progreso insertado en segundo plano.");
+            }
+        } catch (error) {
+            console.error("Error al guardar el progreso en segundo plano:", error);
+        }
+    })(); // La función se auto-ejecuta
+
+    // --- LÓGICA PARA MOSTRAR LA NUEVA PANTALLA DE RESULTADOS ---
+    const endTime = new Date();
+    const durationSeconds = Math.round((endTime - quizState.startTime) / 1000);
+    const finalScore = parseFloat(((quizState.score / quizState.questions.length) * 10).toFixed(1));
+
+    showResultsScreen(finalScore, quizState.questions.length, durationSeconds, quizState.difficulty);
+}
+
+    function openImageModal(e) { document.getElementById('fullImage').src = e.target.dataset.imgSrc; document.getElementById('imageFullscreenModal').style.display = 'flex'; }
+    function closeImageModal() { document.getElementById('imageFullscreenModal').style.display = 'none'; document.getElementById('fullImage').src = ''; }
+
+    // --- LÓGICA DEL TEMA ---
+    function applyTheme(theme) {
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = themeToggleBtn.querySelector('i');
+        const themeText = themeToggleBtn.querySelector('span');
+        
+        if (theme === 'light') {
+            document.body.classList.add('light-theme');
+            themeIcon.className = 'fa-solid fa-sun';
+            themeText.textContent = 'Tema Claro';
+        } else {
+            document.body.classList.remove('light-theme');
+            themeIcon.className = 'fa-solid fa-moon';
+            themeText.textContent = 'Tema Oscuro';
+        }
+        
+        if (document.getElementById('statsSection').offsetParent !== null) {
+            const dropdown = document.getElementById('classFilterDropdown');
+            if (dropdown) calculateAndRenderStats(dropdown.value === 'all' ? null : dropdown.value);
+        }
+    }
+    // Pega esta nueva función en tu script, justo después de finishQuiz
+function showResultsScreen(score, totalQuestions, timeSeconds, difficulty) {
+    // 1. Seleccionar elementos del DOM
+    const resultImage = document.getElementById('resultImage');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultSubtitle = document.getElementById('resultSubtitle');
+    const resultScore = document.getElementById('resultScore');
+    const resultTime = document.getElementById('resultTime');
+    const resultDifficulty = document.getElementById('resultDifficulty');
+    
+    // 2. Formatear datos
+    const percentage = (score / 10) * 100;
+    const minutes = Math.floor(timeSeconds / 60);
+    const seconds = timeSeconds % 60;
+    const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    
+    // 3. Lógica para la imagen y mensajes según el puntaje
+    if (percentage >= 90) {
+        resultImage.src = "https://img.icons8.com/plasticine/256/trophy.png";
+        resultTitle.textContent = "¡Resultado Excepcional!";
+        resultSubtitle.textContent = "Has dominado este nivel. ¡Sigue así!";
+    } else if (percentage >= 60) {
+        resultImage.src = "https://img.icons8.com/plasticine/256/medal-second-place.png";
+        resultTitle.textContent = "¡Muy Bien Hecho!";
+        resultSubtitle.textContent = "Completaste el nivel con un buen resultado.";
+    } else {
+        resultImage.src = "https://img.icons8.com/plasticine/256/medal-third-place.png";
+        resultTitle.textContent = "¡Nivel Completado!";
+        resultSubtitle.textContent = "La práctica hace al maestro. ¡No te rindas!";
+    }
+    
+    // 4. Poblar los datos en la pantalla
+    resultScore.textContent = `${score.toFixed(1)} / 10`;
+    resultTime.textContent = timeString;
+    resultDifficulty.textContent = difficulty;
+    
+    // 5. Mostrar la pantalla de resultados
+    pageLoader.classList.add('hidden'); // Asegurarse de que el loader se oculte
+    switchView('quizResultsSection');
+}
+</script>
+</body>
+</html>

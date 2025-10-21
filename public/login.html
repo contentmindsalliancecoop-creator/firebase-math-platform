@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Plataforma Educativa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/auth_styles.css"> 
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@latest/dist/umd/supabase.min.js"></script>
+</head>
+<body class="auth-page">
+
+    <div class="auth-container">
+        <div class="text-center mb-8">
+            <div class="auth-icon-wrapper">
+                <svg class="auth-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 0 1 .75.75v6a.75.75 0 0 1-1.5 0V3a.75.75 0 0 1 .75-.75ZM12 18.75a.75.75 0 0 1 .75.75V21a.75.75 0 0 1-1.5 0v-1.5a.75.75 0 0 1 .75-.75ZM5.25 12a.75.75 0 0 1 .75-.75h6a.75.75 0 0 1 0 1.5h-6a.75.75 0 0 1-.75-.75ZM12 5.25a.75.75 0 0 1-.75-.75V3a.75.75 0 0 1 1.5 0v1.5a.75.75 0 0 1-.75.75ZM7.06 7.06a.75.75 0 0 1-1.06-1.06l1.5-1.5a.75.75 0 0 1 1.06 1.06l-1.5 1.5ZM16.94 16.94a.75.75 0 0 1-1.06-1.06l1.5-1.5a.75.75 0 1 1 1.06 1.06l-1.5 1.5ZM18.75 12a.75.75 0 0 1-.75.75h-6a.75.75 0 0 1 0-1.5h6a.75.75 0 0 1 .75.75ZM12 18.75a.75.75 0 0 1 .75.75V21a.75.75 0 0 1-1.5 0v-1.5a.75.75 0 0 1 .75-.75Z" />
+                </svg>
+            </div>
+            <h1>Plataforma Educativa</h1> 
+            <p class="subtitle">Tu camino hacia el conocimiento</p> 
+        </div>
+
+        <form id="loginForm" class="space-y-5">
+            <div class="form-group">
+                <input type="text" id="email" placeholder="Ingresa tu email">
+                <label for="email">Email</label>
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" placeholder="Ingresa tu contraseña">
+                <label for="password">Contraseña</label>
+            </div>
+            <button type="submit" class="btn-auth-primary">
+                Iniciar Sesión
+            </button>
+            <p id="loginError" class="auth-error-message hidden"></p>
+        </form>
+        
+        <div class="auth-links">
+            <p>
+                ¿Aún no tienes cuenta? 
+                <a href="register.html">Crear cuenta nueva</a>
+            </p>
+            <a href="reset-password.html">
+                ¿Olvidaste tu contraseña?
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar Supabase
+        const SUPABASE_URL = 'https://qiopngykkrpndatbywcm.supabase.co'; // Reemplaza con tu URL de Supabase
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpb3BuZ3lra3JwbmRhdGJ5d2NtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3Nzg2MjgsImV4cCI6MjA3NTM1NDYyOH0.oN-LPkECH4V_9y20F4zPvlRlMVOAe0_pb5QQqLyf1zA'; // Reemplaza con tu anon key de Supabase
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Lógica de modo oscuro consistente
+            const body = document.body;
+            const savedTheme = localStorage.getItem('theme'); 
+            if (savedTheme === 'light-mode') {
+                body.classList.add('light-mode');
+            } else {
+                body.classList.remove('light-mode');
+            }
+
+            const loginForm = document.getElementById('loginForm');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const loginError = document.getElementById('loginError');
+
+            // Asumiendo que tu función de login se ve algo así
+loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = emailInput.value;
+    const password = passwordInput.value;
+    
+    // 1. Iniciar sesión (autenticación)
+    const { data: { user }, error: loginError } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (loginError) {
+        alert('Error en el inicio de sesión: ' + loginError.message);
+        return;
+    }
+
+    if (user) {
+        // 2. SI EL LOGIN ES EXITOSO, OBTENER EL PERFIL (AUTORIZACIÓN)
+        const { data: profileData, error: profileError } = await supabase
+            .from('profiles')
+            .select('role, is_active') // Seleccionamos el rol y el estado
+            .eq('id', user.id)
+            .single();
+
+        if (profileError) {
+             alert('Error al obtener el perfil de usuario: ' + profileError.message);
+             await supabase.auth.signOut(); // Muy importante: cerrar la sesión si no se encuentra el perfil
+             return;
+        }
+
+        // 3. VERIFICAR SI EL PERFIL EXISTE Y ESTÁ ACTIVO
+        if (profileData && profileData.is_active) {
+            // SI ESTÁ ACTIVO, redirigir según el rol
+            switch (profileData.role) {
+                case 'admin':
+                    window.location.href = 'admin_dashboard.html';
+                    break;
+                case 'teacher':
+                    window.location.href = 'teacher_dashboard.html';
+                    break;
+                case 'student':
+                    window.location.href = 'student_dashboard.html';
+                    break;
+                // Agrega más casos si tienes otros roles
+                default:
+                    window.location.href = 'login.html'; // O una página de error
+            }
+        } else {
+            // SI NO ESTÁ ACTIVO, mostrar error y CERRAR SESIÓN
+            alert('Tu cuenta se encuentra desactivada. Por favor, contacta a un administrador.');
+            await supabase.auth.signOut(); // Cierra la sesión que se había creado
+        }
+    }
+});
+            
+            // Lógica para placeholders flotantes (necesario en cada página que los use)
+            document.querySelectorAll('.form-group input').forEach(input => {
+                input.addEventListener('focus', () => {
+                    input.classList.add('has-content');
+                });
+                input.addEventListener('blur', () => {
+                    if (input.value === '') {
+                        input.classList.remove('has-content');
+                    }
+                });
+                // Verificar si ya tiene contenido al cargar la página (ej. autocompletado)
+                if (input.value !== '') {
+                    input.classList.add('has-content');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

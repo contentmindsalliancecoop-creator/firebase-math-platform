@@ -1,0 +1,260 @@
+/* dashboard_styles.css */
+
+/* Importa las variables de tema desde course_styles.css */
+@import url('./course_styles.css');
+
+/* Estilos para el body del dashboard */
+body.dashboard-page {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--color-bg-body) !important;
+    color: var(--color-text-secondary) !important;
+    min-height: 100vh;
+    margin: 0;
+    display: flex; /* Para layout de dashboard con sidebar */
+    flex-direction: column; /* Por si el sidebar está fuera del flex principal */
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Contenedor principal del dashboard (excluyendo header/footer si están fuera del flex) */
+.dashboard-main-wrapper {
+    flex-grow: 1; /* Para que ocupe todo el espacio restante */
+    display: flex;
+}
+
+/* Header del Dashboard (similar al course-header pero con logout) */
+.dashboard-header {
+    background-color: var(--color-bg-header-footer) !important;
+    border-bottom: 1px solid var(--color-border) !important;
+    padding: 1rem 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 50;
+    position: sticky;
+    top: 0;
+}
+
+.dashboard-header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dashboard-header .logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text-primary) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.dashboard-user-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.dashboard-user-info span {
+    color: var(--color-text-primary) !important;
+    font-weight: 600;
+}
+
+.dashboard-logout-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background-color: transparent;
+    border: 1px solid var(--color-border) !important; /* Borde sutil */
+    border-radius: 0.5rem;
+    color: var(--color-text-secondary) !important;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.dashboard-logout-button:hover {
+    background-color: rgba(var(--color-accent-main-rgb), 0.1);
+    color: var(--color-accent-main) !important;
+    border-color: var(--color-accent-main) !important;
+}
+
+.dashboard-logout-button svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    stroke: currentColor;
+}
+
+/* Sidebar (navegación lateral) */
+.dashboard-sidebar {
+    width: 16rem; /* Ancho fijo */
+    background-color: var(--color-bg-header-footer) !important; /* Color de fondo similar al header */
+    border-right: 1px solid var(--color-border) !important;
+    padding: 2rem 0;
+    box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+    flex-shrink: 0; /* No permitir que se encoja */
+}
+
+.dashboard-sidebar nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.dashboard-sidebar nav ul li a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.5rem;
+    color: var(--color-text-secondary) !important;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    border-left: 3px solid transparent; /* Indicador de activo */
+}
+
+.dashboard-sidebar nav ul li a:hover {
+    background-color: rgba(var(--color-accent-main-rgb), 0.1);
+    color: var(--color-text-primary) !important;
+}
+
+.dashboard-sidebar nav ul li a.active {
+    background-color: rgba(var(--color-accent-main-rgb), 0.2);
+    color: var(--color-accent-main) !important;
+    border-left-color: var(--color-accent-main) !important;
+    font-weight: 700;
+}
+
+.dashboard-sidebar nav ul li a svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke: currentColor;
+    fill: none; /* Asegurar que SVG solo tenga borde */
+}
+
+/* Contenido principal del dashboard */
+.dashboard-content {
+    flex-grow: 1; /* Ocupa el espacio restante */
+    padding: 2rem 1.5rem;
+    max-width: calc(100% - 16rem); /* Para evitar que el contenido se desborde si el sidebar tiene ancho fijo */
+    overflow-y: auto; /* Para scroll si el contenido es largo */
+}
+
+.dashboard-content h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--color-text-primary) !important;
+    margin-bottom: 1.5rem;
+}
+
+.dashboard-content p {
+    color: var(--color-text-secondary) !important;
+    margin-bottom: 1rem;
+}
+
+/* Tarjetas de información/estadísticas */
+.dashboard-card {
+    background-color: var(--color-bg-card) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.dashboard-card h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text-primary) !important;
+    margin-bottom: 1rem;
+}
+
+.dashboard-card p {
+    font-size: 1rem;
+    color: var(--color-text-secondary) !important;
+}
+
+/* Grid para dashboards */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+/* Botones de acción en el dashboard (similares a btn-primary) */
+.dashboard-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-accent-main) !important;
+    color: white !important;
+    padding: 0.75rem 1.5rem !important;
+    border-radius: 0.5rem !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease !important;
+    border: none !important;
+    cursor: pointer !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-action-button:hover {
+    background-color: var(--color-accent-hover) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+}
+
+
+/* Footer (similar al course-footer) */
+.dashboard-footer {
+    background-color: var(--color-bg-header-footer) !important;
+    border-top: 1px solid var(--color-border) !important;
+    padding: 1.5rem 0;
+    text-align: center;
+    color: var(--color-text-secondary) !important;
+    margin-top: auto; /* Empuja el footer hacia abajo */
+}
+
+/* Media queries para responsividad */
+@media (max-width: 768px) {
+    .dashboard-main-wrapper {
+        flex-direction: column;
+    }
+    .dashboard-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--color-border);
+        padding: 1rem 0;
+    }
+    .dashboard-sidebar nav ul {
+        display: flex;
+        overflow-x: auto; /* Scroll horizontal si hay muchos items */
+        padding: 0 1rem;
+        gap: 0.5rem;
+    }
+    .dashboard-sidebar nav ul li {
+        flex-shrink: 0; /* Evita que los items se encojan */
+    }
+    .dashboard-sidebar nav ul li a {
+        padding: 0.5rem 1rem;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+    }
+    .dashboard-sidebar nav ul li a.active {
+        border-bottom-color: var(--color-accent-main) !important;
+    }
+    .dashboard-content {
+        max-width: 100%;
+        padding: 1.5rem 1rem;
+    }
+    .dashboard-header .container {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .dashboard-user-info {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}

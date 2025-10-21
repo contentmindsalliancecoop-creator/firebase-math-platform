@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Rápido</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 40px auto; }
+        .question { margin-bottom: 20px; border: 1px solid #ccc; padding: 15px; border-radius: 8px; }
+        label { display: block; margin: 5px 0; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+        #resultado { margin-top: 20px; font-size: 24px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>Quiz de Conocimiento General</h1>
+    
+    <form id="quiz-form">
+        
+        <div class="question">
+            <p>1. ¿Cuál es la capital de Colombia?</p>
+            <label><input type="radio" name="pregunta1" value="a" required> Medellín</label>
+            <label><input type="radio" name="pregunta1" value="b"> Bogotá</label>
+            <label><input type="radio" name="pregunta1" value="c"> Cali</label>
+        </div>
+
+        <div class="question">
+            <p>2. ¿Qué elemento químico tiene el símbolo 'O'?</p>
+            <label><input type="radio" name="pregunta2" value="a"> Oxígeno</label>
+            <label><input type="radio" name="pregunta2" value="b"> Oro</label>
+            <label><input type="radio" name="pregunta2" value="c"> Osmio</label>
+        </div>
+
+        <div class="question">
+            <p>3. ¿Cuántos lados tiene un hexágono?</p>
+            <label><input type="radio" name="pregunta3" value="a"> 5</label>
+            <label><input type="radio" name="pregunta3" value="b"> 7</label>
+            <label><input type="radio" name="pregunta3" value="c"> 6</label>
+        </div>
+
+        <button type="submit">Finalizar y Ver Puntaje</button>
+    </form>
+
+    <div id="resultado"></div>
+
+    <script src="quiz.js"></script>
+
+</body>
+</html>

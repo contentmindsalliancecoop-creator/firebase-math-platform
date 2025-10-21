@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Descargar Plataforma Educativa</title>
+
+   
+
+    <!-- ENLACES CORREGIDOS -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+   
+
+    <style>
+
+        body { font-family: 'Inter', sans-serif; }
+
+        .download-button.disabled {
+
+            background-color: #4a5568; /* gris-600 */
+
+            cursor: not-allowed;
+
+            transform: none;
+
+        }
+
+        /* Pequeña animación para el spinner */
+
+        @keyframes spin {
+
+            to { transform: rotate(360deg); }
+
+        }
+
+        .spinner {
+
+            animation: spin 1s linear infinite;
+
+        }
+
+    </style>
+
+</head>
+
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <div class="text-center bg-gray-800 p-10 md:p-12 rounded-2xl shadow-2xl max-w-md w-full mx-auto border border-gray-700">
+
+        <div class="flex justify-center mb-6">
+
+            <div class="bg-blue-600 p-4 rounded-full shadow-lg">
+
+                <!-- Ícono de la App (calculadora) -->
+
+                <svg class="w-10 h-10 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008Zm0 3h.008v.008H8.25v-.008Zm0 3h.008v.008H8.25v-.008Zm3-6h.008v.008H11.25v-.008Zm0 3h.008v.008H11.25v-.008Zm0 3h.008v.008H11.25v-.008Zm3-6h.008v.008H14.25v-.008Zm0 3h.008v.008H14.25v-.008ZM12 6.75h.008v.008H12v-.008ZM3.75 6A2.25 2.25 0 0 1 6 3.75h12A2.25 2.25 0 0 1 20.25 6v12A2.25 2.25 0 0 1 18 20.25H6A2.25 2.25 0 0 1 3.75 18V6Z" />
+
+                </svg>
+
+            </div>
+
+        </div>
+
+        <h1 class="text-3xl md:text-4xl font-bold mb-2">Plataforma Educativa</h1>
+
+        <p class="text-gray-400 mb-8">La herramienta definitiva para el aprendizaje interactivo.</p>
+
+       
+
+        <a id="download-link" href="#" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 transform hover:scale-105 inline-flex items-center text-lg shadow-md disabled">
+
+            <!-- Contenido del botón cambiará con JavaScript -->
+
+        </a>
+
+       
+
+        <p class="text-sm text-gray-500 mt-6">Versión <span id="app-version">desconocida</span></p>
+
+    </div>
+
+
+
+    <script>
+
+        // --- SCRIPT AUTOMÁTICO PARA BUSCAR EL ÚLTIMO RELEASE ---
+
+
+
+        // 1. Configuración de tu repositorio
+
+        const owner = 'contentmindsalliancecoop-creator';
+
+        const repo = 'attempt4'; // Asegúrate que este sea el nombre correcto
+
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/releases/latest`;
+
+
+
+        // 2. Elementos de la página que vamos a actualizar
+
+        const downloadButton = document.getElementById('download-link');
+
+        const versionSpan = document.getElementById('app-version');
+
+       
+
+        // Icono de spinner para el estado de carga
+
+        const spinnerIcon = `<svg class="spinner w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+
+        const downloadIcon = `<svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>`;
+
+
+
+        // 3. Hacemos la petición a la API de GitHub al cargar la página
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Estado inicial de carga
+
+            downloadButton.innerHTML = `${spinnerIcon} <span>Buscando...</span>`;
+
+            downloadButton.classList.add('disabled');
+
+
+
+            fetch(apiUrl)
+
+                .then(response => {
+
+                    if (!response.ok) {
+
+                        throw new Error(`Error de red: ${response.status}`);
+
+                    }
+
+                    return response.json();
+
+                })
+
+                .then(data => {
+
+                    const apkAsset = data.assets.find(asset => asset.name.endsWith('.apk'));
+
+
+
+                    if (apkAsset) {
+
+                        downloadButton.href = apkAsset.browser_download_url;
+
+                        downloadButton.innerHTML = `${downloadIcon} <span>Descargar APK</span>`;
+
+                        downloadButton.classList.remove('disabled');
+
+                        versionSpan.textContent = data.tag_name;
+
+                    } else {
+
+                        throw new Error('No se encontró un archivo .apk en el último release.');
+
+                    }
+
+                })
+
+                .catch(error => {
+
+                    console.error('Error al buscar el release:', error);
+
+                    downloadButton.innerHTML = `<span>No Disponible</span>`;
+
+                    downloadButton.href = '#';
+
+                    versionSpan.textContent = 'Error';
+
+                });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@latest/dist/umd/supabase.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+/* === ESTILOS GENERALES Y VARIABLES === */
+:root {
+    --color-bg-body: #121212;
+    --color-bg-card: #1E1E1E;
+    --color-bg-nav: #181818;
+    --color-text-primary: #FFFFFF;
+    --color-text-secondary: #B3B3B3;
+    --color-border: #2c2c2c;
+    --color-accent-main: #1DB954;
+    --color-accent-hover: #1ED760;
+    --color-danger: #e04e4e;
+    --color-danger-hover: #c0392b;
+    --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* === LIGHT MODE STYLES (NUEVO) === */
+body.light-mode {
+    --color-bg-body: #F0F2F5; /* Fondo claro */
+    --color-bg-card: #FFFFFF; /* Tarjetas claras */
+    --color-bg-nav: #FFFFFF; /* Nav clara */
+    --color-text-primary: #333333; /* Texto oscuro */
+    --color-text-secondary: #666666; /* Texto secundario oscuro */
+    --color-border: #E0E0E0; /* Borde más claro */
+    --color-accent-main: #007BFF; /* Azul para acento principal */
+    --color-accent-hover: #0069D9;
+    --color-danger: #DC3545;
+    --color-danger-hover: #C82333;
+    --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Ajustes específicos para elementos en light mode */
+body.light-mode .dashboard-nav h1 { color: var(--color-accent-main); }
+body.light-mode .nav-links li button { color: var(--color-text-secondary); }
+body.light-mode .nav-links li button:hover { background-color: #f0f0f0; color: var(--color-text-primary); }
+body.light-mode .nav-links li button.active { background-color: var(--color-accent-main); color: white; }
+body.light-mode #logoutBtn { background-color: var(--color-danger); color: white; }
+body.light-mode #logoutBtn:hover { background-color: var(--color-danger-hover); }
+
+body.light-mode .content-section h2 { border-bottom-color: var(--color-border); }
+body.light-mode .class-list-item { background-color: #f8f9fa; border-left-color: var(--color-accent-main); }
+body.light-mode .class-info h3 { color: var(--color-text-primary); }
+body.light-mode .class-info .class-code { background-color: #e9ecef; color: var(--color-accent-main); }
+
+body.light-mode .primary-btn { background-color: var(--color-accent-main); color: white; }
+body.light-mode .secondary-btn { background-color: #e9ecef; color: #495057; }
+body.light-mode .danger-btn { background-color: var(--color-danger); color: white; }
+
+body.light-mode .topic-group { background-color: #f8f9fa; border-color: var(--color-border); }
+body.light-mode .topic-header { background-color: #e9ecef; border-bottom-color: var(--color-border); color: var(--color-text-primary); }
+body.light-mode .level-item { border-bottom-color: var(--color-border); }
+body.light-mode .level-item:hover { background-color: #f0f0f0; }
+body.light-mode .level-actions .review-level-btn { background-color: #e9ecef; color: #495057; }
+
+body.light-mode .question-card { background-color: #fdfdfd; border-left-color: var(--color-border); }
+body.light-mode .question-card-header-flex { border-bottom-color: var(--color-border); }
+body.light-mode .question-title { color: var(--color-text-primary); }
+body.light-mode .option-item { border-color: var(--color-border); color: var(--color-text-secondary); }
+body.light-mode .option-item.correct { background-color: rgba(0, 123, 255, 0.1); border-color: var(--color-accent-main); color: var(--color-text-primary); }
+body.light-mode .procedure-section { border-top-color: var(--color-border); }
+body.light-mode .procedure-section strong { color: var(--color-text-primary); }
+body.light-mode .switch .slider { background-color: #ccc; }
+body.light-mode .switch input:checked + .slider { background-color: var(--color-accent-main); }
+
+body.light-mode .image-wrapper img { border-color: var(--color-border); }
+body.light-mode .fullscreen-btn { background-color: rgba(0, 0, 0, 0.4); }
+
+body.light-mode .modal-content { background-color: #FFFFFF; }
+body.light-mode .modal-header { border-bottom-color: var(--color-border); }
+body.light-mode .modal .form-group input { background-color: #f8f9fa; border-color: #ced4da; color: var(--color-text-primary); }
+
+
+body { 
+    font-family: 'Inter', sans-serif; 
+    background-color: var(--color-bg-body); 
+    color: var(--color-text-primary); 
+    margin: 0; 
+    transition: background-color 0.3s, color 0.3s; /* Transición para el tema */
+}
+.hidden { 
+    display: none !important; 
+}
+
+/* === LOADER DE PÁGINA === */
+.page-loader { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background-color: var(--color-bg-body); 
+    display: flex; align-items: center; justify-content: center; z-index: 1000; 
+}
+.page-loader .spinner { 
+    border: 4px solid rgba(255, 255, 255, 0.2); 
+    border-top: 4px solid var(--color-accent-main); 
+    border-radius: 50%; width: 50px; height: 50px; 
+    animation: spin 1s linear infinite; 
+}
+@keyframes spin { 
+    0% { transform: rotate(0deg); } 
+    100% { transform: rotate(360deg); } 
+}
+
+/* === ESTRUCTURA Y NAVEGACIÓN === */
+.dashboard-layout { display: flex; min-height: 100vh; }
+.dashboard-nav { 
+    width: 240px; background-color: var(--color-bg-nav); 
+    padding: 2rem 1rem; display: flex; flex-direction: column; 
+    border-right: 1px solid var(--color-border); 
+    transition: background-color 0.3s, border-color 0.3s; /* Transición para el tema */
+}
+.dashboard-main { 
+    flex-grow: 1; padding: 2rem; max-width: 1200px; 
+    margin: 0 auto; min-width: 0; /* Corrige problemas de desbordamiento en flexbox */
+}
+.dashboard-nav h1 { 
+    font-size: 1.5rem; color: var(--color-accent-main); 
+    margin: 0 0 2rem 0; text-align: center; 
+}
+.nav-links { list-style: none; padding: 0; margin: 0; }
+.nav-links li button { 
+    display: flex; align-items: center; gap: 10px; width: 100%; 
+    background: none; border: none; color: var(--color-text-secondary); 
+    text-align: left; padding: 1rem; font-size: 1rem; border-radius: 8px; 
+    cursor: pointer; transition: background-color 0.2s, color 0.2s; 
+}
+.nav-links li button:hover { background-color: var(--color-border); color: var(--color-text-primary); }
+.nav-links li button.active { background-color: var(--color-accent-main); color: #000; font-weight: 700; }
+.logout-btn-container { margin-top: auto; }
+#logoutBtn { 
+    width: 100%; padding: 0.8rem 1.5rem; background-color: var(--color-danger); 
+    color: white; border: none; border-radius: 8px; cursor: pointer; 
+    font-size: 1rem; transition: background-color 0.2s ease; 
+}
+#logoutBtn:hover { background-color: var(--color-danger-hover); }
+
+/* === CONTENIDO PRINCIPAL Y BOTONES === */
+.content-section { 
+    background-color: var(--color-bg-card); padding: 2rem; 
+    border-radius: 12px; box-shadow: var(--shadow-card); 
+    transition: background-color 0.3s, box-shadow 0.3s; /* Transición para el tema */
+}
+.content-section h2 { 
+    margin-top: 0; font-size: 2rem; color: var(--color-text-primary); 
+    border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem; 
+    transition: color 0.3s, border-color 0.3s; /* Transición para el tema */
+}
+.controls { 
+    display: flex; justify-content: space-between; 
+    align-items: center; margin-bottom: 1.5rem; 
+}
+button { 
+    border: none; border-radius: 6px; cursor: pointer; 
+    font-size: 0.9rem; font-weight: 600; padding: 0.7rem 1.2rem; 
+    transition: all 0.2s; 
+}
+.primary-btn { background-color: var(--color-accent-main); color: #000; }
+.secondary-btn { background-color: #333; color: var(--color-text-secondary); }
+.danger-btn { background-color: var(--color-danger); color: white; }
+
+/* === VISTA: LISTA DE CLASES === */
+.class-list-item { 
+    display: flex; justify-content: space-between; align-items: center; 
+    background-color: var(--color-bg-body); padding: 1.5rem; border-radius: 8px; 
+    margin-bottom: 1rem; border-left: 4px solid var(--color-accent-main); 
+    transition: background-color 0.3s, border-color 0.3s; /* Transición para el tema */
+}
+.class-info h3 { margin: 0 0 0.5rem 0; font-size: 1.3rem; }
+.class-info .class-code-wrapper { color: var(--color-text-secondary); }
+.class-info .class-code { 
+    font-family: monospace; background-color: #333; padding: 4px 8px; 
+    border-radius: 4px; color: var(--color-accent-main); font-weight: 700; margin-left: 5px;
+    transition: background-color 0.3s, color 0.3s; /* Transición para el tema */
+}
+.class-actions { display: flex; gap: 0.5rem; }
+.class-actions button { padding: 8px 16px; }
+
+/* === VISTA: ASIGNACIÓN DE NIVELES === */
+.topic-group { 
+    margin-bottom: 2rem; background-color: #181818; 
+    border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; 
+    transition: background-color 0.3s, border-color 0.3s; /* Transición para el tema */
+}
+.topic-header { 
+    background-color: #2a2a2a; padding: 1rem 1.5rem; margin: 0; 
+    font-size: 1.2rem; border-bottom: 1px solid var(--color-border); 
+    transition: background-color 0.3s, border-color 0.3s; /* Transición para el tema */
+}
+.level-item { 
+    display: flex; justify-content: space-between; align-items: center; 
+    padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-border); 
+    transition: background-color 0.2s ease, border-color 0.3s; 
+}
+.level-item:last-child { border-bottom: none; }
+.level-item:hover { background-color: #282828; }
+.level-info { flex-grow: 1; display: flex; flex-direction: column; }
+.level-info .level-title { font-weight: 600; color: var(--color-text-primary); }
+.level-info .level-difficulty { color: var(--color-text-secondary); font-size: 0.85em; }
+.level-actions { display: flex; align-items: center; gap: 1.5rem; }
+.level-actions .review-level-btn { padding: 6px 14px; font-size: 0.85rem; }
+.level-actions input[type="checkbox"] { transform: scale(1.6); accent-color: var(--color-accent-main); cursor: pointer; }
+
+/* === VISTA: DETALLE DE NIVEL (PREGUNTAS) === */
+#levelDetailView h2 { text-align: center; color: var(--color-text-primary); margin-bottom: 2rem; }
+.question-card { 
+    background-color: #1E1E1E; border-radius: 10px; padding: 1.5rem; 
+    margin-bottom: 1.5rem; border-left: 4px solid var(--color-border); 
+    transition: background-color 0.3s, border-color 0.3s; /* Transición para el tema */
+}
+.question-card-header-flex { 
+    display: flex; justify-content: space-between; align-items: center; 
+    border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem; 
+    transition: border-color 0.3s; /* Transición para el tema */
+}
+.question-title { margin: 0; font-size: 1.2rem; color: var(--color-text-primary); }
+.options-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.8rem; }
+.option-item { 
+    padding: 0.8rem 1rem; border-radius: 6px; 
+    border: 1px solid var(--color-border); color: var(--color-text-secondary); transition: background-color 0.2s, border-color 0.3s, color 0.3s; 
+}
+.option-item.correct { 
+    background-color: rgba(29, 185, 84, 0.15); border-color: var(--color-accent-main); 
+    color: var(--color-text-primary); font-weight: 600; 
+}
+.option-item.correct::before { content: '✔'; margin-right: 10px; color: var(--color-accent-main); }
+.procedure-section { 
+    margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); 
+    color: var(--color-text-secondary); font-size: 0.9em; 
+    transition: border-color 0.3s; /* Transición para el tema */
+}
+.procedure-section strong { color: var(--color-text-primary); display: block; margin-bottom: 0.5rem; }
+
+/* === INTERRUPTOR (TOGGLE SWITCH) PARA PREGUNTAS === */
+.switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { 
+    position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; 
+    background-color: #333; transition: .4s; 
+}
+.slider:before { 
+    position: absolute; content: ""; height: 20px; width: 20px; 
+    left: 4px; bottom: 4px; background-color: white; transition: .4s; 
+}
+input:checked + .slider { background-color: var(--color-accent-main); }
+input:checked + .slider:before { transform: translateX(22px); }
+.slider.round { border-radius: 34px; }
+.slider.round:before { border-radius: 50%; }
+
+/* === IMÁGENES Y MODAL DE PANTALLA COMPLETA === */
+.image-wrapper { 
+    position: relative; max-width: 300px; height: auto; 
+    margin: 1rem auto; display: block; 
+}
+.image-wrapper img { 
+    max-width: 100%; height: auto; border-radius: 8px; 
+    border: 1px solid var(--color-border); display: block; 
+}
+.fullscreen-btn { 
+    position: absolute; top: 10px; right: 10px; background-color: rgba(0, 0, 0, 0.6); 
+    color: white; border: none; border-radius: 5px; padding: 5px 10px; 
+    cursor: pointer; font-size: 0.8rem; line-height: 1; z-index: 10; 
+    transition: background-color 0.2s ease; 
+}
+.fullscreen-btn:hover { background-color: rgba(0, 0, 0, 0.8); }
+
+/* === MODALES (General, Crear Clase, Imagen) === */
+.modal { 
+    display: none; position: fixed; z-index: 1001; left: 0; top: 0; width: 100%; height: 100%; 
+    background-color: rgba(0,0,0,0.6); align-items: center; justify-content: center; 
+}
+.modal-content { 
+    background-color: var(--color-bg-card); padding: 2rem; border-radius: 12px; 
+    width: 90%; max-width: 500px; box-shadow: 0 8px 30px rgba(0,0,0,0.5); 
+    transition: background-color 0.3s; /* Transición para el tema */
+}
+.modal-header { 
+    display: flex; justify-content: space-between; align-items: center; 
+    border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem; 
+    transition: border-color 0.3s; /* Transición para el tema */
+}
+.modal-header h2 { margin: 0; }
+.close-btn { 
+    background: none; border: none; color: var(--color-text-secondary); 
+    font-size: 2rem; cursor: pointer; line-height: 1; 
+}
+.modal-footer { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; }
+.modal .form-group input { 
+    width: 100%; box-sizing: border-box; margin-top: 0.5rem; padding: 12px; border-radius: 6px; 
+    border: 1px solid var(--color-border); background-color: var(--color-bg-body); color: var(--color-text-primary); 
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s; /* Transición para el tema */
+}
+#imageFullscreenModal { 
+    display: none; /* Oculto por defecto */
+    position: fixed; 
+    z-index: 2000; 
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    /* La línea display:flex; se eliminó */
+    align-items: center; 
+    justify-content: center; 
+}
+#imageFullscreenModal .modal-content-img { 
+    margin: auto; display: block; max-width: 90%; max-height: 90%; border-radius: 8px; 
+}
+#closeImageModalBtn { 
+    position: absolute; top: 20px; right: 35px; color: #f1f1f1; 
+    font-size: 40px; font-weight: bold; transition: 0.3s; cursor: pointer; 
+}
+#closeImageModalBtn:hover, #closeImageModalBtn:focus { color: #bbb; text-decoration: none; }
+
+/* Estilos para el botón de tema (NUEVO) */
+.theme-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%; /* Ocupa todo el ancho del nav */
+    padding: 1rem;
+    background: none;
+    border: none; /* Eliminar borde para que se integre mejor en el nav */
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-size: 1rem;
+    border-radius: 8px;
+    text-align: left;
+    transition: background-color 0.2s, color 0.2s;
+    margin-bottom: 1rem; /* Espacio debajo del botón de tema */
+}
+.theme-toggle-btn:hover {
+    background-color: var(--color-border); /* Usar el color de borde para hover */
+    color: var(--color-text-primary);
+}
+/* Asegurarse de que el color del SVG cambie con el texto */
+.theme-toggle-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor; 
+}
+.theme-toggle-btn .label-text {
+    flex-grow: 1; /* Permite que el texto ocupe el espacio restante */
+    text-align: center; /* Centrar el texto entre el icono y el final */
+}
+/* === ESTILOS PARA LA NUEVA SECCIÓN DE ESTADÍSTICAS === */
+.student-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--color-bg-body);
+    padding: 1.25rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--color-accent-main);
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.student-list-item:hover {
+    background-color: var(--color-border);
+}
+.student-list-item h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.progress-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+.progress-table th, .progress-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+}
+.progress-table thead th {
+    background-color: #2a2a2a;
+    font-weight: 600;
+}
+.progress-table .score {
+    font-weight: 700;
+}
+.progress-table .no-attempt {
+    color: var(--color-text-secondary);
+    font-style: italic;
+}
+
+/* Ajustes para Light Mode */
+body.light-mode .student-list-item { background-color: #f8f9fa; }
+body.light-mode .student-list-item:hover { background-color: #f1f3f5; }
+body.light-mode .progress-table thead th { background-color: #f1f3f5; }
+    </style>
+</head>
+<body>
+    <div class="page-loader" id="pageLoader"><div class="spinner"></div></div>
+
+    <div class="dashboard-layout hidden" id="dashboardLayout">
+        <nav class="dashboard-nav">
+            <h1>Teacher Panel</h1>
+
+            <button id="themeToggleBtn" class="theme-toggle-btn" aria-label="Cambiar tema">
+                <svg class="sun-icon hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+                <span class="label-text">Modo <span id="currentThemeName">Oscuro</span></span>
+            </button>
+            
+            <ul class="nav-links">
+                <li><button id="navClassesBtn" class="nav-btn active" data-section="classesSection">🧑‍🏫 Mis Clases</button></li>
+                <li><button id="navStatsBtn" class="nav-btn" data-section="statsSection">📊 Estadísticas</button></li>
+            </ul>
+            <div class="logout-btn-container"><button id="logoutBtn">Cerrar Sesión</button></div>
+        </nav>
+        
+        <main class="dashboard-main">
+            <section id="classesSection" class="content-section">
+                <div id="classListView">
+                    <h2>Gestión de Clases</h2>
+                    <div class="controls">
+                        <span id="classCountMessage" style="color: var(--color-text-secondary);"></span>
+                        <button id="showAddClassModalBtn" class="primary-btn">+ Nueva Clase</button>
+                    </div>
+                    <div id="classListContainer"></div>
+                </div>
+                
+                <div id="assignmentView" class="hidden">
+                    <div class="controls">
+                        <button id="backToClassesBtn" class="secondary-btn">&larr; Volver</button>
+                        <h2 id="assignmentHeader" style="margin: 0; padding: 0; border: none; font-size: 1.8rem; text-align: center;">Asignar Contenido</h2>
+                        <span></span>
+                    </div>
+                    <p style="color: var(--color-text-secondary); text-align: center; margin: -1rem 0 2rem 0;">Selecciona los niveles de la biblioteca que quieres activar para esta clase.</p>
+                    <div id="libraryContainer"></div>
+                    <footer style="text-align: right; margin-top: 2rem;">
+                        <button id="saveAssignmentsBtn" class="primary-btn">Guardar Asignaciones</button>
+                    </footer>
+                </div>
+            </section>
+            
+            <section id="statsSection" class="content-section hidden">
+    <div id="statsClassListView">
+        <h2>Reportes de Clases</h2>
+        <p style="color: var(--color-text-secondary); margin-top: -1rem; margin-bottom: 1.5rem;">
+            Selecciona una clase para ver el progreso de sus estudiantes.
+        </p>
+        <div id="statsClassListContainer"></div>
+    </div>
+
+    <div id="statsStudentListView" class="hidden">
+        <div class="controls">
+            <button id="backToStatsClassesBtn" class="secondary-btn">&larr; Volver a Clases</button>
+            <h2 id="studentListHeader" style="margin:0; padding:0; border:none;"></h2>
+            <span></span> </div>
+        <div id="statsStudentListContainer" style="margin-top: 2rem;"></div>
+    </div>
+
+    <div id="statsStudentDetailView" class="hidden">
+        <div class="controls">
+            <button id="backToStudentListBtn" class="secondary-btn">&larr; Volver a Estudiantes</button>
+            <h2 id="studentDetailHeader" style="margin:0; padding:0; border:none;"></h2>
+            <span></span> </div>
+        <div id="studentProgressContainer" style="margin-top: 2rem;"></div>
+    </div>
+</section>
+            <section id="levelDetailView" class="content-section hidden">
+    <div class="controls">
+        <button id="backToAssignmentBtn" class="secondary-btn">&larr; Volver a Asignar</button>
+    </div>
+    <h2 id="levelDetailTitle">Detalle del Nivel</h2>
+    <p style="color: var(--color-text-secondary); text-align: center; margin: -1rem 0 2rem 0;">
+        Activa o desactiva las preguntas que deseas asignar a esta clase.
+    </p>
+    <div id="questionListContainer"></div>
+    
+    <footer style="text-align: right; margin-top: 2rem; border-top: 1px solid var(--color-border); padding-top: 1.5rem;">
+        <button id="saveQuestionSelectionBtn" class="primary-btn">Guardar Selección de Preguntas</button>
+    </footer>
+</section>
+        </main>
+    </div>
+    
+    <div id="classModal" class="modal">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2 id="modalTitle">Nueva Clase</h2>
+                <button id="closeClassModalBtn" class="close-btn">&times;</button>
+            </header>
+            <form id="classForm">
+                <input type="hidden" id="classIdInput">
+                <div class="form-group">
+                    <label for="classNameInput">Nombre de la Clase</label>
+                    <input type="text" id="classNameInput" placeholder="Ej: Matemáticas 6A" required>
+                </div>
+                <footer class="modal-footer">
+                    <button type="button" id="cancelClassModalBtn" class="secondary-btn">Cancelar</button>
+                    <button type="submit" class="primary-btn">Guardar</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+<div id="imageFullscreenModal">
+    <span id="closeImageModalBtn">&times;</span>
+    <img class="modal-content-img" id="fullImage">
+</div>
+    <script>
+        // --- CONFIGURACIÓN DE SUPABASE ---
+        const SUPABASE_URL = 'https://qiopngykkrpndatbywcm.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpb3BuZ3lra3JwbmRhdGJ5d2NtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3Nzg2MjgsImV4cCI6MjA3NTM1NDYyOH0.oN-LPkECH4V_9y20F4zPvlRlMVOAe0_pb5QQqLyf1zA';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // --- SELECTORES GLOBALES ---
+        const pageLoader = document.getElementById('pageLoader');
+        const dashboardLayout = document.getElementById('dashboardLayout');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const contentSections = document.querySelectorAll('.content-section');
+        const classListView = document.getElementById('classListView');
+        const assignmentView = document.getElementById('assignmentView');
+        const classListContainer = document.getElementById('classListContainer');
+        const libraryContainer = document.getElementById('libraryContainer');
+        const assignmentHeader = document.getElementById('assignmentHeader');
+        const classCountMessage = document.getElementById('classCountMessage');
+        const classModal = document.getElementById('classModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const classForm = document.getElementById('classForm');
+        const classIdInput = document.getElementById('classIdInput');
+        const classNameInput = document.getElementById('classNameInput');
+        const levelDetailView = document.getElementById('levelDetailView');
+        const backToAssignmentBtn = document.getElementById('backToAssignmentBtn');
+        const levelDetailTitle = document.getElementById('levelDetailTitle');
+        const questionListContainer = document.getElementById('questionListContainer');
+
+        let currentUser = null;
+
+        // SELECTORES DEL TEMA (NUEVO)
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const sunIcon = document.querySelector('.sun-icon');
+        const moonIcon = document.querySelector('.moon-icon');
+        const currentThemeName = document.getElementById('currentThemeName');
+
+
+        // --- INICIALIZACIÓN Y AUTENTICACIÓN (MÉTODO DIRECTO) ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const { data: { user }, error: authError } = await supabase.auth.getUser();
+                if (authError || !user) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                currentUser = user;
+
+                const { data: profile, error: profileError } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+
+                if (profileError || !profile || profile.role !== 'teacher') {
+                    window.location.href = 'redirect_error.html?msg=Acceso%20denegado';
+                    return;
+                }
+                
+                initializeApp();
+
+            } catch (error) {
+                console.error("Error en la inicialización:", error.message);
+                window.location.href = `redirect_error.html?msg=Error%20inesperado&details=${encodeURIComponent(error.message)}`;
+            }
+        });
+
+        function initializeApp() {
+            pageLoader.classList.add('hidden');
+            dashboardLayout.classList.remove('hidden');
+            setupEventListeners();
+            switchView('classesSection');
+
+            // Aplicar tema al cargar (NUEVO)
+            applyTheme(localStorage.getItem('teacherTheme') === 'light-mode');
+        }
+
+        
+        // --- MANEJO DE EVENTOS (SETUP INICIAL) ---
+        function setupEventListeners() {
+            logoutBtn.addEventListener('click', async () => {
+                const { error } = await supabase.auth.signOut();
+                if (error) {
+                    console.error('Error al cerrar sesión:', error.message);
+                } else {
+                    // Redirige al login después de cerrar sesión
+                    window.location.href = 'login.html';
+                }
+            });
+            
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => switchView(button.dataset.section));
+            });
+            
+            document.getElementById('showAddClassModalBtn').addEventListener('click', openCreateModal);
+            document.getElementById('closeClassModalBtn').addEventListener('click', closeClassModal);
+            document.getElementById('cancelClassModalBtn').addEventListener('click', closeClassModal);
+            classForm.addEventListener('submit', handleClassSubmit);
+            document.getElementById('backToClassesBtn').addEventListener('click', () => switchView('classesSection'));
+            document.getElementById('saveAssignmentsBtn').addEventListener('click', saveAssignments);
+            
+            // Listener para el botón de tema (NUEVO)
+            themeToggleBtn.addEventListener('click', () => {
+                const isLightMode = document.body.classList.contains('light-mode');
+                applyTheme(!isLightMode);
+                // Guardamos la preferencia en localStorage con una clave diferente para el teacher dashboard
+                localStorage.setItem('teacherTheme', !isLightMode ? 'light-mode' : 'dark-mode');
+            });
+        }
+
+        // --- LÓGICA DE NAVEGACIÓN Y VISTAS ---
+        // --- REEMPLAZA ESTA FUNCIÓN COMPLETA ---
+function switchView(sectionIdToShow) {
+    contentSections.forEach(section => section.classList.toggle('hidden', section.id !== sectionIdToShow));
+    navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.section === sectionIdToShow));
+    
+    if (sectionIdToShow === 'classesSection') {
+        classListView.classList.remove('hidden');
+        assignmentView.classList.add('hidden');
+        levelDetailView.classList.add('hidden'); // Asegúrate de ocultar esta también
+        fetchClasses();
+    } else if (sectionIdToShow === 'statsSection') {
+        // Inicia la vista de estadísticas mostrando la lista de clases
+        initializeStatsView();
+    }
+}
+        
+        // --- SECCIÓN: GESTIÓN DE CLASES (CRUD) ---
+        async function fetchClasses() {
+            classListContainer.innerHTML = '<p>Cargando clases...</p>';
+            const { data: classes, error } = await supabase.from('classes').select('*').eq('teacher_id', currentUser.id).order('created_at', { ascending: false });
+
+            if (error) { 
+                classListContainer.innerHTML = `<p style="color: var(--color-danger);">Error al cargar clases.</p>`; 
+                return; 
+            }
+            
+            classCountMessage.textContent = `${classes.length} ${classes.length === 1 ? 'clase encontrada' : 'clases encontradas'}.`;
+            renderClasses(classes);
+        }
+
+        function renderClasses(classes) {
+            if (classes.length === 0) {
+                classListContainer.innerHTML = '<p style="color: var(--color-text-secondary);">Aún no has creado ninguna clase. ¡Crea la primera!</p>';
+                return;
+            }
+            
+            classListContainer.innerHTML = classes.map(cls => `
+                <div class="class-list-item">
+                    <div class="class-info">
+                        <h3>${cls.class_name}</h3>
+                        <div class="class-code-wrapper">Código de clase: <span class="class-code">${cls.class_code}</span></div>
+                    </div>
+                    <div class="class-actions button-group">
+                        <button class="primary-btn assign-btn" data-class-id="${cls.id}" data-class-name="${cls.class_name}">Asignar Contenido</button>
+                        <button class="secondary-btn edit-class-btn" data-class-id="${cls.id}" data-class-name="${cls.class_name}">Editar</button>
+                        <button class="danger-btn delete-class-btn" data-class-id="${cls.id}" data-class-name="${cls.class_name}">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.assign-btn, .edit-class-btn, .delete-class-btn').forEach(btn => {
+                btn.addEventListener('click', handleClassAction);
+            });
+        }
+        
+        function handleClassAction(e) {
+            const { classId, className } = e.target.dataset;
+            if (e.target.classList.contains('assign-btn')) {
+                showAssignmentView(classId, className);
+            } else if (e.target.classList.contains('edit-class-btn')) {
+                openEditModal(classId, className);
+            } else if (e.target.classList.contains('delete-class-btn')) {
+                deleteClass(classId, className);
+            }
+        }
+
+        async function handleClassSubmit(e) {
+            e.preventDefault();
+            const name = classNameInput.value.trim();
+            const id = classIdInput.value;
+            let error;
+
+            if (id) {
+                ({ error } = await supabase.from('classes').update({ class_name: name }).eq('id', id));
+            } else {
+                ({ error } = await supabase.from('classes').insert([{ teacher_id: currentUser.id, class_name: name, class_code: generateClassCode() }]));
+            }
+
+            if (error) alert('Error: ' + error.message);
+            else { closeClassModal(); fetchClasses(); }
+        }
+        
+        async function deleteClass(classId, className) {
+            if (confirm(`⚠️ ¿Seguro que quieres eliminar la clase "${className}"? Se borrarán todas sus asignaciones.`)) {
+                const { error } = await supabase.from('classes').delete().eq('id', classId);
+                if (error) alert('Error: ' + error.message);
+                else { fetchClasses(); }
+            }
+        }
+        
+        // --- SECCIÓN: ASIGNACIÓN DE CONTENIDO ---
+        async function showAssignmentView(classId, className) {
+            classListView.classList.add('hidden');
+            assignmentView.classList.remove('hidden');
+            assignmentHeader.textContent = `Asignar a: ${className}`;
+            libraryContainer.innerHTML = '<p>Cargando biblioteca...</p>';
+            saveAssignmentsBtn.dataset.classId = classId;
+            
+            const { data: topics, error: topicsError } = await supabase.from('library_topics').select(`id, name, library_levels(id, title, difficulty, is_active)`);
+            const { data: assigned, error: assignedError } = await supabase.from('class_levels').select('level_id').eq('class_id', classId);
+            
+            if (topicsError || assignedError) { console.error('Error loading data for assignment view'); return; }
+            
+            const assignedLevelIds = new Set(assigned.map(a => a.level_id));
+            renderLibrary(topics, assignedLevelIds);
+        }
+
+function renderLibrary(topics, assignedLevelIds) {
+    const activeTopics = topics.filter(topic => topic.library_levels.some(l => l.is_active));
+    if (activeTopics.length === 0) {
+        libraryContainer.innerHTML = '<p style="color: var(--color-text-secondary); text-align: center;">No hay contenido para asignar.</p>';
+        return;
+    }
+
+    // LÍNEA CRÍTICA FALTANTE: Obtenemos el classId del botón principal
+    const classId = document.getElementById('saveAssignmentsBtn').dataset.classId;
+
+    libraryContainer.innerHTML = activeTopics.map(topic => `
+        <div class="topic-group">
+            <h3 class="topic-header">${topic.name}</h3>
+            ${topic.library_levels.filter(l => l.is_active).map(level => `
+                <div class="level-item">
+                    <div class="level-info">
+                        <span class="level-title">${level.title}</span>
+                        <span class="level-difficulty">${level.difficulty}</span>
+                    </div>
+                    <div class="level-actions">
+                        <button class="secondary-btn review-level-btn" 
+                                data-level-id="${level.id}" 
+                                data-level-title="${level.title}"
+                                data-class-id="${classId}">Revisar</button>
+                        <input type="checkbox" id="level-${level.id}" class="level-checkbox" value="${level.id}" ${assignedLevelIds.has(level.id) ? 'checked' : ''} title="Activar/Desactivar este nivel">
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `).join('');
+
+    document.querySelectorAll('.review-level-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const { levelId, levelTitle, classId } = e.target.dataset;
+            showLevelDetailView(levelId, levelTitle, classId);
+        });
+    });
+}
+
+        // --- AÑADE ESTA NUEVA FUNCIÓN UTILITARIA ---
+        function toggleQuestions(headerElement) {
+            const details = headerElement.nextElementSibling;
+            const arrow = headerElement.querySelector('span[style*="font-size"]');
+            if (details.style.display === 'block') {
+                details.style.display = 'none';
+                arrow.textContent = 'Ver preguntas ▼';
+            } else {
+                details.style.display = 'block';
+                arrow.textContent = 'Ocultar preguntas ▲';
+            }
+        }
+// --- NUEVAS FUNCIONES PARA LA VISTA DE DETALLE DE NIVEL ---
+
+async function showLevelDetailView(levelId, levelTitle, classId) {
+    // ... (el inicio de la función no cambia, desde la carga de datos hasta el if de questions.length === 0) ...
+    assignmentView.classList.add('hidden');
+    levelDetailView.classList.remove('hidden');
+    questionListContainer.innerHTML = '<p>Cargando preguntas...</p>';
+
+    const saveBtn = document.getElementById('saveQuestionSelectionBtn');
+    saveBtn.dataset.levelId = levelId;
+    saveBtn.dataset.classId = classId;
+
+    const { data: level, error: levelError } = await supabase
+        .from('library_levels').select('content').eq('id', levelId).single();
+
+    const { data: assignmentData, error: assignmentError } = await supabase
+        .from('class_levels').select('selected_questions').eq('class_id', classId).eq('level_id', levelId);
+
+    if (levelError || assignmentError) {
+        questionListContainer.innerHTML = `<p style="color: var(--color-danger);">Error al cargar los datos del nivel.</p>`;
+        console.error(levelError || assignmentError);
+        return;
+    }
+    
+    levelDetailTitle.textContent = `Contenido de: ${levelTitle}`;
+    const questions = level.content?.questions || [];
+    
+    const assignment = (assignmentData && assignmentData.length > 0) ? assignmentData[0] : null;
+    const selectedIndices = assignment ? assignment.selected_questions : null;
+
+    if (questions.length === 0) {
+        questionListContainer.innerHTML = '<p>Este nivel no tiene preguntas definidas.</p>';
+        return;
+    }
+    
+    questionListContainer.innerHTML = questions.map((q, index) => {
+        const isChecked = selectedIndices === null || selectedIndices.includes(index);
+        
+        return `
+        <div class="question-card">
+            <div class="question-card-header-flex">
+                <h4 class="question-title">Pregunta ${index + 1}: ${q.text || 'Sin texto'}</h4>
+                <label class="switch">
+                    <input type="checkbox" class="question-select-checkbox" value="${index}" ${isChecked ? 'checked' : ''}>
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            
+            ${q.imageUrl ? `
+                <div class="image-wrapper">
+                    <img src="${q.imageUrl}" alt="Imagen de la pregunta ${index + 1}">
+                    <button class="fullscreen-btn" data-img-src="${q.imageUrl}">🔍 Ver Completa</button>
+                </div>` 
+            : ''}
+            
+            <ul class="options-list">
+                ${q.options.map((opt, i) => `<li class="option-item ${ i + 1 === q.correctAnswer ? 'correct' : '' }">${opt}</li>`).join('')}
+            </ul>
+
+            ${q.procedure ? `
+                <div class="procedure-section">
+                    <strong>Procedimiento:</strong>
+                    <p>${q.procedure}</p>
+                </div>` 
+            : ''}
+        </div>`;
+    }).join('');
+
+    // --- NUEVO BLOQUE AÑADIDO ---
+    // Asignamos el evento de clic directamente a los botones que acabamos de crear.
+    document.querySelectorAll('.fullscreen-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const imgSrc = e.target.dataset.imgSrc;
+            const fullImage = document.getElementById('fullImage');
+            const imageFullscreenModal = document.getElementById('imageFullscreenModal');
+
+            fullImage.src = imgSrc;
+            imageFullscreenModal.style.display = 'flex';
+        });
+    });
+}
+async function saveQuestionSelection(e) {
+    const { classId, levelId } = e.target.dataset;
+    
+    const selectedCheckboxes = document.querySelectorAll('.question-select-checkbox:checked');
+    const selectedQuestionsIndices = Array.from(selectedCheckboxes).map(cb => parseInt(cb.value));
+    
+    const { error } = await supabase
+        .from('class_levels')
+        .update({ selected_questions: selectedQuestionsIndices })
+        .eq('class_id', classId)
+        .eq('level_id', levelId);
+
+    if (error) {
+        alert('Error al guardar la selección: ' + error.message);
+    } else {
+        alert('¡Selección de preguntas guardada con éxito!');
+        backToAssignments(); // Vuelve a la vista de asignación
+    }
+}
+
+// Añade el listener para el nuevo botón
+document.getElementById('saveQuestionSelectionBtn').addEventListener('click', saveQuestionSelection);
+
+        function backToAssignments() {
+    levelDetailView.classList.add('hidden');
+    assignmentView.classList.remove('hidden');
+    // No es necesario recargar los datos, la vista ya estaba renderizada.
+}
+
+        // Asigna el listener al nuevo botón de "volver"
+        backToAssignmentBtn.addEventListener('click', backToAssignments);
+        async function saveAssignments(e) {
+            const classId = e.target.dataset.classId;
+            const assignmentsToInsert = Array.from(document.querySelectorAll('#libraryContainer .level-checkbox:checked'))
+                                                     .map(cb => ({ class_id: classId, level_id: cb.value }));
+            
+            // Sincronizar: Borrar las viejas y luego insertar las nuevas
+            const { error: deleteError } = await supabase.from('class_levels').delete().eq('class_id', classId);
+            if (deleteError) { alert('Error limpiando asignaciones: ' + deleteError.message); return; }
+
+            if (assignmentsToInsert.length > 0) {
+                const { error: insertError } = await supabase.from('class_levels').insert(assignmentsToInsert);
+                if (insertError) { alert('Error guardando asignaciones: ' + insertError.message); return; }
+            }
+            
+            alert('¡Asignaciones guardadas con éxito!');
+            switchView('classesSection');
+        }
+
+        // --- UTILIDADES ---
+        function generateClassCode(length = 6) { return Array(length).fill('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789').map(x => x[Math.floor(Math.random() * x.length)]).join(''); }
+        function openCreateModal() { classForm.reset(); classIdInput.value = ''; modalTitle.textContent = 'Crear Nueva Clase'; classModal.style.display = 'flex'; }
+        function openEditModal(id, name) { classForm.reset(); classIdInput.value = id; classNameInput.value = name; modalTitle.textContent = 'Editar Clase'; classModal.style.display = 'flex'; }
+        function closeClassModal() { classModal.style.display = 'none'; }
+        // --- Lógica del Modal de Imagen en Pantalla Completa ---
+const imageFullscreenModal = document.getElementById('imageFullscreenModal');
+const fullImage = document.getElementById('fullImage');
+const closeImageModalBtn = document.getElementById('closeImageModalBtn');
+
+
+
+closeImageModalBtn.addEventListener('click', () => {
+    imageFullscreenModal.style.display = 'none';
+});
+
+// Cerrar el modal si se hace clic fuera de la imagen
+imageFullscreenModal.addEventListener('click', (e) => {
+    if (e.target === imageFullscreenModal) {
+        imageFullscreenModal.style.display = 'none';
+    }
+});
+
+        // --- FUNCIONALIDAD DE TEMA CLARO/OSCURO (NUEVO) ---
+        function applyTheme(isLightMode) {
+            if (isLightMode) {
+                document.body.classList.add('light-mode');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                currentThemeName.textContent = 'Claro';
+            } else {
+                document.body.classList.remove('light-mode');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                currentThemeName.textContent = 'Oscuro';
+            }
+        }
+        // --- SECCIÓN: ESTADÍSTICAS DE ESTUDIANTES ---
+
+// Variables para mantener el estado de la navegación en estadísticas
+let currentStatsClassId = null;
+let currentStatsClassName = null;
+
+function initializeStatsView() {
+    // Muestra la vista de lista de clases y oculta las otras
+    document.getElementById('statsClassListView').classList.remove('hidden');
+    document.getElementById('statsStudentListView').classList.add('hidden');
+    document.getElementById('statsStudentDetailView').classList.add('hidden');
+    fetchStatsClasses();
+}
+
+async function fetchStatsClasses() {
+    const container = document.getElementById('statsClassListContainer');
+    container.innerHTML = '<p>Cargando clases...</p>';
+    
+    // Usa la misma consulta que ya tienes para las clases del profesor
+    const { data: classes, error } = await supabase.from('classes')
+        .select('id, class_name')
+        .eq('teacher_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        container.innerHTML = `<p style="color: var(--color-danger);">Error al cargar clases.</p>`;
+        return;
+    }
+    if (classes.length === 0) {
+        container.innerHTML = '<p style="color: var(--color-text-secondary);">No tienes clases creadas para ver estadísticas.</p>';
+        return;
+    }
+
+    // Reutilizamos el estilo de 'class-list-item'
+    container.innerHTML = classes.map(cls => `
+        <div class="class-list-item" data-class-id="${cls.id}" data-class-name="${cls.class_name}" style="cursor:pointer;">
+            <div class="class-info">
+                <h3>${cls.class_name}</h3>
+            </div>
+            <span>Ver Estudiantes &rarr;</span>
+        </div>
+    `).join('');
+
+    container.querySelectorAll('.class-list-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            const { classId, className } = e.currentTarget.dataset;
+            showStudentListForClass(classId, className);
+        });
+    });
+}
+
+async function showStudentListForClass(classId, className) {
+    currentStatsClassId = classId;
+    currentStatsClassName = className;
+
+    // Oculta las otras vistas y muestra la lista de estudiantes
+    document.getElementById('statsClassListView').classList.add('hidden');
+    document.getElementById('statsStudentListView').classList.remove('hidden');
+    document.getElementById('statsStudentDetailView').classList.add('hidden');
+
+    const header = document.getElementById('studentListHeader');
+    const container = document.getElementById('statsStudentListContainer');
+    header.textContent = `Estudiantes en: ${className}`;
+    container.innerHTML = '<p>Cargando estudiantes...</p>';
+
+    // Consulta para obtener los miembros de la clase y sus perfiles (nombres)
+    const { data: members, error } = await supabase
+        .from('class_members')
+        .select('profiles(id, full_name)')
+        .eq('class_id', classId);
+
+    if (error) {
+        container.innerHTML = `<p style="color: var(--color-danger);">Error al cargar estudiantes.</p>`;
+        return;
+    }
+    if (members.length === 0) {
+        container.innerHTML = '<p style="color: var(--color-text-secondary);">No hay estudiantes en esta clase.</p>';
+        return;
+    }
+
+    container.innerHTML = members.map(member => {
+        const student = member.profiles;
+        return `
+        <div class="student-list-item" data-student-id="${student.id}" data-student-name="${student.full_name}">
+            <h3>${student.full_name}</h3>
+            <span>Ver Reporte &rarr;</span>
+        </div>
+        `;
+    }).join('');
+
+    container.querySelectorAll('.student-list-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            const { studentId, studentName } = e.currentTarget.dataset;
+            showStudentProgress(studentId, studentName, classId);
+        });
+    });
+}
+
+async function showStudentProgress(studentId, studentName) {
+    // Oculta las otras vistas y muestra el detalle del estudiante
+    document.getElementById('statsStudentListView').classList.add('hidden');
+    document.getElementById('statsStudentDetailView').classList.remove('hidden');
+    
+    const header = document.getElementById('studentDetailHeader');
+    const container = document.getElementById('studentProgressContainer');
+    header.textContent = `Reporte de: ${studentName}`;
+    container.innerHTML = '<p>Generando reporte...</p>';
+
+    try {
+        // 1. Obtener los niveles asignados a esta clase
+        const { data: assignedLevels, error: assignedError } = await supabase
+            .from('class_levels').select('level_id').eq('class_id', currentStatsClassId);
+        if (assignedError) throw assignedError;
+        const levelIds = assignedLevels.map(l => l.level_id);
+        
+        // 2. Obtener el progreso del estudiante para ESOS niveles
+        const { data: progressData, error: progressError } = await supabase
+            .from('student_progress').select('level_id, score').eq('student_id', studentId).in('level_id', levelIds);
+        if (progressError) throw progressError;
+        const progressMap = new Map(progressData.map(p => [p.level_id, p.score]));
+
+        // 3. Obtener la estructura de temas y niveles para construir el reporte
+        const { data: topics, error: topicsError } = await supabase
+            .from('library_topics').select('name, library_levels(id, title)').in('library_levels.id', levelIds);
+        if (topicsError) throw topicsError;
+
+        if (topics.length === 0) {
+            container.innerHTML = '<p>No hay contenido asignado a esta clase para mostrar.</p>';
+            return;
+        }
+
+        let reportHtml = '';
+        topics.forEach(topic => {
+            if (topic.library_levels.length > 0) {
+                reportHtml += `
+                <div class="topic-group">
+                    <h3 class="topic-header">${topic.name}</h3>
+                    <table class="progress-table">
+                        <thead><tr><th>Nivel</th><th>Último Puntaje</th></tr></thead>
+                        <tbody>
+                        ${topic.library_levels.map(level => {
+                            const score = progressMap.get(level.id);
+                            return `
+                            <tr>
+                                <td>${level.title}</td>
+                                <td>
+                                    ${score !== undefined
+                                        ? `<span class="score">${score.toFixed(1)} / 10</span>`
+                                        : `<span class="no-attempt">Sin intentar</span>`
+                                    }
+                                </td>
+                            </tr>
+                            `;
+                        }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                `;
+            }
+        });
+        container.innerHTML = reportHtml;
+
+    } catch (error) {
+        container.innerHTML = `<p style="color: var(--color-danger);">Error al generar el reporte: ${error.message}</p>`;
+    }
+}
+
+// --- EVENT LISTENERS PARA LA NAVEGACIÓN DE ESTADÍSTICAS ---
+document.getElementById('backToStatsClassesBtn').addEventListener('click', initializeStatsView);
+document.getElementById('backToStudentListBtn').addEventListener('click', () => {
+    // Usamos las variables globales para volver a la lista correcta
+    showStudentListForClass(currentStatsClassId, currentStatsClassName);
+});
+    </script>
+</body>
+</html>

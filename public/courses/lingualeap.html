@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaLeap - Curso de Inglés</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/course_styles.css">
+</head>
+<body>
+
+    <header class="course-header">
+        <div class="container flex justify-between items-center">
+            <div class="logo">CONTENTMINDS</div>
+            <a href="../index.html" class="back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h17.25" />
+                </svg>
+                Volver al Inicio
+            </a>
+        </div>
+    </header>
+
+    <main class="course-content">
+        <div class="container">
+            <div class="flex items-center mb-4">
+                <img src="../img/Logo1.png" alt="Logo LinguaLeap" class="w-20 h-20 mr-4 object-contain">
+                <h1 class="">Curso de Inglés: LinguaLeap</h1>
+            </div>
+            <p class="subtitle">¡Domina el inglés con fluidez y confianza!</p>
+            
+            <p>LinguaLeap es un programa intensivo diseñado para llevarte desde los fundamentos (A1) hasta un dominio avanzado (C2) del inglés. A través de lecciones dinámicas, actividades interactivas y práctica conversacional, desarrollarás todas las habilidades lingüísticas esenciales: lectura, escritura, escucha y habla. Te preparamos no solo para la comunicación efectiva en contextos reales, sino también para la certificación oficial, abriendo puertas a oportunidades académicas y profesionales globales.</p>
+
+            <div class="course-card">
+                <h2>¿Qué aprenderás con LinguaLeap?</h2>
+                <ul>
+                    <li>**Gramática Completa:** Desde los tiempos verbales básicos hasta estructuras complejas.</li>
+                    <li>**Vocabulario Extenso:** Adquisición de miles de palabras y frases idiomáticas.</li>
+                    <li>**Pronunciación Nítida:** Técnicas para mejorar la fonética y entonación.</li>
+                    <li>**Comprensión Activa:** Habilidades para entender textos y conversaciones a cualquier velocidad.</li>
+                    <li>**Comunicación Efectiva:** Práctica intensiva de expresión oral y escrita.</li>
+                    <li>**Preparación para Certificaciones:** Estrategias y simulacros para TOEFL, IELTS, Cambridge, entre otros.</li>
+                </ul>
+                <a href="#" class="btn-primary">Inscribirme ahora</a>
+            </div>
+            
+            <div class="course-card mt-8">
+                <h2>Metodología de Enseñanza</h2>
+                <p>Nuestra metodología se centra en la inmersión y la participación activa. Con clases dirigidas por instructores nativos y bilingües, material didáctico multimedia y una plataforma de práctica 24/7, garantizamos un aprendizaje efectivo y entretenido. Los grupos reducidos permiten una atención personalizada y un seguimiento constante de tu progreso.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="course-footer">
+        <p>&copy; 2025 ContentMinds. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const body = document.body;
+            const savedTheme = localStorage.getItem('theme'); 
+            if (savedTheme === 'light-mode') {
+                body.classList.add('light-mode');
+            } else {
+                body.classList.remove('light-mode');
+            }
+        });
+    </script>
+</body>
+</html>

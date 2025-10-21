@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@latest/dist/umd/supabase.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ESTILOS GENERALES Y VARIABLES (Tus estilos base) */
+        :root {
+            --color-bg-body: #121212;
+            --color-bg-card: #1E1E1E;
+            --color-bg-nav: #181818;
+            --color-text-primary: #FFFFFF;
+            --color-text-secondary: #B3B3B3;
+            --color-border: #2c2c2c;
+            --color-accent-main: #1DB954; /* Un verde vibrante */
+            --color-accent-hover: #1ED760;
+            --color-danger: #e04e4e;
+            --color-danger-hover: #c0392b;
+            --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* LIGHT MODE STYLES (NUEVO) */
+        body.light-mode {
+            --color-bg-body: #F0F2F5; /* Fondo claro */
+            --color-bg-card: #FFFFFF; /* Tarjetas claras */
+            --color-bg-nav: #FFFFFF; /* Navegación clara */
+            --color-text-primary: #333333; /* Texto oscuro */
+            --color-text-secondary: #666666; /* Texto secundario oscuro */
+            --color-border: #E0E0E0; /* Borde más claro */
+            --color-accent-main: #007BFF; /* Azul para acento principal */
+            --color-accent-hover: #0069D9;
+            --color-danger: #DC3545;
+            --color-danger-hover: #C82333;
+            --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        /* Ajustes específicos para elementos en light mode */
+        body.light-mode .dashboard-nav h1 { color: var(--color-accent-main); }
+        body.light-mode .nav-links li button.active { background-color: var(--color-accent-main); color: white; }
+        body.light-mode .data-table thead th { background-color: #f8f9fa; color: #333; }
+        body.light-mode .data-table tbody tr:hover { background-color: rgba(0, 123, 255, 0.1); } /* Hover para light mode */
+        body.light-mode .modal-header { border-bottom-color: var(--color-border); }
+        body.light-mode .modal .form-group input, body.light-mode .modal .form-group select, body.light-mode .modal .form-group textarea {
+            background-color: #fdfdfd;
+            border-color: #ced4da;
+            color: var(--color-text-primary);
+        }
+        body.light-mode .topic-item { background-color: #F8F8F8; border: 1px solid #e9ecef; }
+        body.light-mode .topic-item:hover { background-color: #e2f0fb; } /* Hover para light mode */
+
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--color-bg-body); color: var(--color-text-primary); margin: 0; transition: background-color 0.3s, color 0.3s; }
+        .hidden { display: none !important; }
+
+        /* LOADER */
+        .page-loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--color-bg-body); display: flex; align-items: center; justify-content: center; z-index: 1001; }
+        .page-loader .spinner { border: 4px solid rgba(255, 255, 255, 0.2); border-top: 4px solid var(--color-accent-main); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
+        body.light-mode .page-loader .spinner { border-color: rgba(0,0,0,0.2); border-top-color: var(--color-accent-main); } /* Spinner en light mode */
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* ESTRUCTURA PRINCIPAL DEL DASHBOARD */
+        .dashboard-layout { display: flex; min-height: 100vh; }
+        .dashboard-nav { width: 240px; background-color: var(--color-bg-nav); padding: 2rem 1rem; display: flex; flex-direction: column; border-right: 1px solid var(--color-border); transition: background-color 0.3s, border-color 0.3s; }
+        .dashboard-main { flex-grow: 1; padding: 2rem; }
+
+        /* NAVEGACIÓN */
+        .dashboard-nav h1 { font-size: 1.5rem; color: var(--color-accent-main); margin: 0 0 2rem 0; text-align: center; transition: color 0.3s; }
+        .nav-links { list-style: none; padding: 0; margin: 0; }
+        .nav-links li button { width: 100%; background: none; border: none; color: var(--color-text-secondary); text-align: left; padding: 1rem; font-size: 1rem; border-radius: 8px; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+        .nav-links li button:hover { background-color: var(--color-border); color: var(--color-text-primary); }
+        .nav-links li button.active { background-color: var(--color-accent-main); color: white; font-weight: 600; }
+        .logout-btn-container { margin-top: auto; }
+        #logoutBtn { width: 100%; padding: 0.8rem 1.5rem; background-color: var(--color-danger); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: background-color 0.2s ease; }
+        #logoutBtn:hover { background-color: var(--color-danger-hover); }
+
+        /* CONTENIDO PRINCIPAL */
+        .content-section { background-color: var(--color-bg-card); padding: 2rem; border-radius: 12px; box-shadow: var(--shadow-card); transition: background-color 0.3s, box-shadow 0.3s; }
+        .content-section h2 { margin-top: 0; font-size: 2rem; color: var(--color-text-primary); border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem; transition: color 0.3s, border-color 0.3s; }
+        
+        /* ESTILOS COMUNES PARA FORMULARIOS Y TABLAS */
+        .controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        input[type="search"], input, select, textarea { padding: 10px; border-radius: 6px; border: 1px solid var(--color-border); background-color: var(--color-bg-body); color: var(--color-text-primary); transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
+        button.primary-btn { padding: 10px 20px; background-color: var(--color-accent-main); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; transition: background-color 0.2s ease; }
+        button.primary-btn:hover { background-color: var(--color-accent-hover); }
+
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .data-table th, .data-table td { padding: 12px 15px; border-bottom: 1px solid var(--color-border); text-align: left; transition: border-color 0.3s; }
+        .data-table thead th { background-color: #2a2a2a; font-weight: 600; transition: background-color 0.3s, color 0.3s; }
+        body.light-mode .data-table thead th { background-color: #e9ecef; }
+
+        .data-table tbody tr:hover { background-color: rgba(29, 185, 84, 0.1); }
+        .data-table .role-tag, .data-table .status-tag { padding: 4px 8px; border-radius: 12px; font-size: 0.8em; text-transform: capitalize; color: white; }
+        .data-table .role-admin { background-color: #b71c1c; }
+        .data-table .role-teacher { background-color: #1565c0; }
+        .data-table .role-student { background-color: #2e7d32; }
+        .data-table .role-parent { background-color: #ff9800; } /* Nuevo rol */
+        .data-table .status-active { background-color: #2e7d32; }
+        .data-table .status-inactive { background-color: #616161; }
+        .data-table .actions button { margin-right: 5px; padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; }
+        .data-table .actions .edit-btn { background-color: #1565c0; color: white; }
+        .data-table .actions .toggle-btn-deactivate { background-color: var(--color-danger); color: white; }
+        .data-table .actions .toggle-btn-activate { background-color: #555; color: white; }
+
+        /* Estilos para la sección Biblioteca */
+        .topic-list { list-style: none; padding: 0; }
+        .topic-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; background-color: var(--color-bg-body); border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: background-color 0.2s, border-color 0.3s; }
+        .topic-item:hover { background-color: var(--color-border); }
+        .topic-item h3 { margin: 0; font-size: 1.2rem; }
+        .topic-item .actions button { background: none; border: none; color: var(--color-text-secondary); cursor: pointer; font-size: 1.2rem; }
+        .topic-item .actions button:hover { color: var(--color-text-primary); }
+        /* =================== */
+        /* == ESTILOS MODAL == */
+        /* =================== */
+        .modal {
+            display: none; /* Oculto por defecto */
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.6);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: var(--color-bg-card);
+            margin: auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.3s;
+        }
+        .modal-header h2 { margin: 0; }
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--color-text-secondary);
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .modal .form-group input, .modal .form-group select, .modal .form-group textarea {
+            padding: 12px;
+            background-color: var(--color-bg-body);
+            border: 1px solid var(--color-border);
+            color: var(--color-text-primary);
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+        .modal .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .secondary-btn { background-color: #333; color: var(--color-text-secondary); }
+        body.light-mode .secondary-btn { background-color: #E9ECEF; color: #495057; }
+
+        .data-table .actions .delete-btn {
+            background-color: var(--color-danger);
+            color: white;
+        }
+        .data-table .actions .delete-btn:hover {
+            background-color: var(--color-danger-hover);
+        }
+
+        /* Estilos para el botón de tema (NUEVO) */
+        .theme-toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: none;
+            border: none;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem; /* Espacio antes de los enlaces de navegación */
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .theme-toggle-btn:hover {
+            background-color: var(--color-border);
+            color: var(--color-text-primary);
+        }
+        .theme-toggle-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor; /* Asegura que el color del SVG cambie con el texto */
+        }
+    </style>
+</head>
+<body>
+    <div class="page-loader" id="pageLoader">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="dashboard-layout hidden" id="dashboardLayout">
+        <nav class="dashboard-nav">
+            <h1>Admin Panel</h1>
+            <button id="themeToggleBtn" class="theme-toggle-btn" aria-label="Cambiar tema">
+                <svg class="sun-icon hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+                <span>Modo <span id="currentThemeName">Oscuro</span></span>
+            </button>
+            <ul class="nav-links">
+                <li><button id="navUsersBtn" class="nav-btn active" data-section="usersSection">👤 Gestión de Usuarios</button></li>
+                <li><button id="navLibraryBtn" class="nav-btn" data-section="librarySection">📚 Biblioteca de Contenidos</button></li>
+            </ul>
+            <div class="logout-btn-container">
+                <button id="logoutBtn">Cerrar Sesión</button>
+            </div>
+        </nav>
+        <div id="editUserModal" class="modal">
+            <div class="modal-content">
+                <header class="modal-header">
+                    <h2>Editar Usuario</h2>
+                    <button id="closeModalBtn" class="close-btn">&times;</button>
+                </header>
+                <form id="editUserForm">
+                    <input type="hidden" id="editUserId">
+                    <div class="form-group">
+                        <label for="editFullName">Nombre Completo</label>
+                        <input type="text" id="editFullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editRole">Rol</label>
+                        <select id="editRole" required>
+                            <option value="student">Student</option>
+                            <option value="teacher">Teacher</option>
+                            <option value="parent">Parent</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <footer class="modal-footer">
+                        <button type="button" id="cancelEditBtn" class="secondary-btn">Cancelar</button>
+                        <button type="submit" class="primary-btn">Guardar Cambios</button>
+                    </footer>
+                </form>
+            </div>
+        </div>
+
+        
+        
+        <div id="addTopicModal" class="modal">
+            <div class="modal-content">
+                <header class="modal-header">
+                    <h2>Añadir Nuevo Tema</h2>
+                    <button class="close-btn" data-modal-id="addTopicModal">&times;</button>
+                </header>
+                <form id="addTopicForm">
+                    <div class="form-group">
+                        <label for="newTopicName">Nombre del Tema</label>
+                        <input type="text" id="newTopicName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newTopicDescription">Descripción</label>
+                        <textarea id="newTopicDescription"></textarea>
+                    </div>
+                    <footer class="modal-footer">
+                        <button type="button" class="secondary-btn" data-modal-id="addTopicModal">Cancelar</button>
+                        <button type="submit" class="primary-btn">Añadir Tema</button>
+                    </footer>
+                </form>
+            </div>
+        </div>
+
+        <main class="dashboard-main">
+            <section id="usersSection" class="content-section">
+                <h2>Gestión de Usuarios</h2>
+                <div class="controls">
+                    <input type="search" id="userSearchInput" placeholder="Buscar por nombre o email...">
+                    <button class="primary-btn" id="showAddUserModalBtn">+ Añadir Usuario</button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre Completo</th>
+                            <th>Email</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="librarySection" class="content-section hidden">
+                <div id="topicListView">
+                    <h2>Biblioteca de Temas</h2>
+                    <div class="controls">
+                        <span>Selecciona un tema para ver sus niveles o añade uno nuevo.</span>
+                        <button class="primary-btn" id="showAddTopicModalBtn">
+                            + Nuevo Tema
+                        </button>
+                    </div>
+                    <ul id="topicList" class="topic-list">
+                    </ul>
+                </div>
+                <div id="levelListView" class="hidden">
+                    <div class="controls">
+                        <button id="backToTopicsBtn">&larr; Volver a Temas</button>
+                        <h2 id="topicTitleForLevels" style="margin: 0; padding: 0; border: none;"></h2>
+                        <button class="primary-btn" id="addNewLevelBtn">+ Nuevo Nivel</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Título del Nivel</th>
+                                <th>Dificultad</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="levelTableBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="levelEditorView" class="hidden">
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // ... selectores existentes ...
+        // Elementos del Modal de Edición
+        const editUserModal = document.getElementById('editUserModal');
+        const editUserForm = document.getElementById('editUserForm');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const editUserId = document.getElementById('editUserId');
+        const editFullName = document.getElementById('editFullName');
+        const editRole = document.getElementById('editRole');
+
+        
+        const addTopicModal = document.getElementById('addTopicModal');
+        const addTopicForm = document.getElementById('addTopicForm');
+        const showAddTopicModalBtn = document.getElementById('showAddTopicModalBtn');
+
+        // --- CONFIGURACIÓN DE SUPABASE ---
+        const SUPABASE_URL = 'https://qiopngykkrpndatbywcm.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpb3BuZ3lra3JwbmRhdGJ5d2NtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3Nzg2MjgsImV4cCI6MjA3NTM1NDYyOH0.oN-LPkECH4V_9y20F4zPvlRlMVOAe0_pb5QQqLyf1zA';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // --- SELECTORES DEL DOM ---
+        const pageLoader = document.getElementById('pageLoader');
+        const dashboardLayout = document.getElementById('dashboardLayout');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const contentSections = document.querySelectorAll('.content-section');
+        
+        // Elementos de la sección de Usuarios
+        const userTableBody = document.getElementById('userTableBody');
+        const userSearchInput = document.getElementById('userSearchInput');
+
+        // Elementos de la sección de Biblioteca
+        const topicList = document.getElementById('topicList');
+
+        // Vistas de la biblioteca
+        const topicListView = document.getElementById('topicListView');
+        const levelListView = document.getElementById('levelListView');
+
+        // Elementos de la vista de niveles
+        const backToTopicsBtn = document.getElementById('backToTopicsBtn');
+        const topicTitleForLevels = document.getElementById('topicTitleForLevels');
+        const levelTableBody = document.getElementById('levelTableBody');
+        const addNewLevelBtn = document.getElementById('addNewLevelBtn');
+
+        // SELECTORES DEL TEMA (NUEVO)
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const sunIcon = document.querySelector('.sun-icon');
+        const moonIcon = document.querySelector('.moon-icon');
+        const currentThemeName = document.getElementById('currentThemeName');
+
+        // --- ESTADO GLOBAL ---
+        let currentUser = null;
+        let allUsers = []; // Caché para la búsqueda de usuarios
+
+        // --- INICIALIZACIÓN Y AUTENTICACIÓN ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Aplicar tema al cargar
+            applyTheme(localStorage.getItem('theme') === 'light-mode');
+
+            try {
+                const { data: { user }, error: authError } = await supabase.auth.getUser();
+                if (authError || !user) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                currentUser = user;
+
+                const { data: profile, error: profileError } = await supabase.from('profiles').select('role, full_name').eq('id', user.id).single();
+                if (profileError || !profile || profile.role !== 'admin') {
+                    window.location.href = 'redirect_error.html?msg=Acceso%20denegado';
+                    return;
+                }
+
+                initializeApp();
+            } catch (e) {
+                console.error('Error en la inicialización:', e);
+                window.location.href = 'redirect_error.html?msg=Error%20inesperado';
+            }
+        });
+
+        function initializeApp() {
+            pageLoader.classList.add('hidden');
+            dashboardLayout.classList.remove('hidden');
+            
+            setupEventListeners();
+
+            // Cargar la vista por defecto (usuarios)
+            fetchUsers();
+        }
+
+        function setupEventListeners() {
+            logoutBtn.addEventListener('click', performLogout);
+            userSearchInput.addEventListener('input', renderUserTable);
+
+            // Navegación principal
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const sectionId = button.dataset.section;
+                    switchView(sectionId);
+                });
+            });
+
+            // Listeners específicos de la biblioteca
+            showAddTopicModalBtn.addEventListener('click', () => openModal('addTopicModal'));
+
+            // Listener para el botón de tema (NUEVO)
+            themeToggleBtn.addEventListener('click', () => {
+                const isLightMode = document.body.classList.contains('light-mode');
+                applyTheme(!isLightMode);
+                localStorage.setItem('theme', !isLightMode ? 'light-mode' : 'dark-mode');
+            });
+        }
+        
+        // --- LÓGICA DE NAVEGACIÓN ---
+        function switchView(sectionIdToShow) {
+            contentSections.forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(sectionIdToShow).classList.remove('hidden');
+
+            navButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.section === sectionIdToShow);
+            });
+
+            // Cargar datos si es la primera vez que se visita la sección
+            if (sectionIdToShow === 'librarySection' && topicList.children.length === 0) {
+                fetchTopics();
+            }
+        }
+
+        // --- LÓGICA DE AUTENTICACIÓN ---
+        async function performLogout() {
+            await supabase.auth.signOut();
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        // --- SECCIÓN: GESTIÓN DE USUARIOS ---
+        async function fetchUsers() {
+            userTableBody.innerHTML = '<tr><td colspan="5">Cargando usuarios...</td></tr>';
+            const { data, error } = await supabase.from('user_details').select('*');
+            if (error) {
+                userTableBody.innerHTML = `<tr><td colspan="5">Error: ${error.message}</td></tr>`;
+                console.error("Error fetching user details:", error);
+                return;
+            }
+            allUsers = data;
+            renderUserTable();
+        }
+
+        function renderUserTable() {
+            const searchTerm = userSearchInput.value.toLowerCase();
+            const filteredUsers = allUsers.filter(user => 
+                user.full_name?.toLowerCase().includes(searchTerm) || 
+                user.email?.toLowerCase().includes(searchTerm)
+            );
+
+            if (filteredUsers.length === 0) {
+                userTableBody.innerHTML = '<tr><td colspan="5">No se encontraron usuarios.</td></tr>';
+                return;
+            }
+
+            userTableBody.innerHTML = filteredUsers.map(user => `
+                <tr data-user-id="${user.id}">
+                    <td>${user.full_name || 'N/A'}</td>
+                    <td>${user.email || 'N/A'}</td>
+                    <td><span class="role-tag role-${user.role}">${user.role}</span></td>
+                    <td>
+                        <span class="status-tag ${user.is_active ? 'status-active' : 'status-inactive'}">
+                            ${user.is_active ? 'Activo' : 'Inactivo'}
+                        </span>
+                    </td>
+                    <td class="actions">
+                        <button class="edit-btn" ${user.id === currentUser.id ? 'disabled' : ''}>Editar</button>
+                        <button 
+                            class="toggle-status-btn toggle-btn-${user.is_active ? 'deactivate' : 'activate'}" 
+                            data-is-active="${user.is_active}"
+                            ${user.id === currentUser.id ? 'disabled' : ''}>
+                            ${user.is_active ? 'Desactivar' : 'Activar'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // --- RE-ASIGNAR LISTENERS ---
+            document.querySelectorAll('.toggle-status-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const row = e.target.closest('tr');
+                    const userId = row.dataset.userId;
+                    const isActive = btn.dataset.isActive === 'true';
+                    handleToggleUserStatus(userId, isActive);
+                });
+            });
+
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const row = e.target.closest('tr');
+                    const userId = row.dataset.userId;
+                    const user = allUsers.find(u => u.id === userId);
+                    openEditModal(user);
+                });
+            });
+        }
+
+        async function handleToggleUserStatus(userId, isActive) {
+            const action = isActive ? 'desactivar' : 'activar';
+            if (confirm(`¿Estás seguro de que quieres ${action} a este usuario?`)) {
+                const { error } = await supabase
+                    .from('profiles')
+                    .update({ is_active: !isActive })
+                    .eq('id', userId);
+
+                if (error) {
+                    alert(`Error al ${action} al usuario: ${error.message}`);
+                } else {
+                    alert(`Usuario ${action}do con éxito.`);
+                    fetchUsers(); // Recargar la tabla
+                }
+            }
+        }
+        
+        // --- SECCIÓN: BIBLIOTECA DE CONTENIDOS ---
+        async function fetchTopics() {
+            topicList.innerHTML = '<li>Cargando temas...</li>';
+            const { data, error } = await supabase.from('library_topics').select('id, name');
+            if (error) {
+                topicList.innerHTML = `<li>Error: ${error.message}</li>`;
+                return;
+            }
+            renderTopics(data);
+        }
+
+        function renderTopics(topics) {
+            if (topics.length === 0) {
+                topicList.innerHTML = '<li>No hay temas creados. ¡Añade el primero!</li>';
+                return;
+            }
+            topicList.innerHTML = topics.map(topic => `
+                <li class="topic-item" data-topic-id="${topic.id}">
+                    <h3>${topic.name}</h3>
+                    <div class="actions">
+                        <button class="edit-topic-btn" data-topic-id="${topic.id}">✏️</button>
+                        <button class="delete-topic-btn" data-topic-id="${topic.id}">🗑️</button>
+                    </div>
+                </li>
+            `).join('');
+
+            // Listener para entrar a la vista de niveles
+            document.querySelectorAll('.topic-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    // Solo si no se hizo clic en un botón de acción dentro del item
+                    if (!e.target.closest('.actions')) {
+                        const topicId = e.currentTarget.dataset.topicId;
+                        const topicName = e.currentTarget.querySelector('h3').textContent;
+                        showLevelView(topicId, topicName);
+                    }
+                });
+            });
+
+            // Añadir listeners para los botones de acción de cada tema
+            document.querySelectorAll('.topic-item .actions button').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation(); // Evita que se dispare el click del <li> padre
+                    const topicId = e.currentTarget.dataset.topicId;
+
+                    if (e.currentTarget.classList.contains('edit-topic-btn')) {
+                        window.location.href = `edit_topic.html?id=${topicId}`;
+
+                    } else if (e.currentTarget.classList.contains('delete-topic-btn')) {
+                        if (confirm('¿Seguro que quieres eliminar este tema? Esta acción es irreversible.')) {
+                            const { error } = await supabase.from('library_topics').delete().eq('id', topicId);
+                            if (error) {
+                                alert(`Error al eliminar tema: ${error.message}`);
+                            } else {
+                                alert('Tema eliminado con éxito.');
+                                fetchTopics();
+                            }
+                        }
+                    }
+                });
+            });
+        }
+        
+        function showLevelView(topicId, topicName) {
+            topicListView.classList.add('hidden');
+            levelListView.classList.remove('hidden');
+            topicTitleForLevels.textContent = `Tema: ${topicName}`;
+            
+            addNewLevelBtn.dataset.topicId = topicId;
+
+            fetchLevelsForTopic(topicId);
+        }
+
+        function showTopicView() {
+            levelListView.classList.add('hidden');
+            topicListView.classList.remove('hidden');
+        }
+
+        async function fetchLevelsForTopic(topicId) {
+            levelTableBody.innerHTML = '<tr><td colspan="4">Cargando niveles...</td></tr>';
+            const { data, error } = await supabase
+                .from('library_levels')
+                .select('id, title, difficulty, is_active')
+                .eq('topic_id', topicId);
+
+            if (error) {
+                levelTableBody.innerHTML = `<tr><td colspan="4">Error: ${error.message}</td></tr>`;
+                return;
+            }
+            renderLevels(data);
+        }
+
+        function renderLevels(levels) {
+            if (levels.length === 0) {
+                levelTableBody.innerHTML = '<tr><td colspan="4">Este tema no tiene niveles. ¡Crea el primero!</td></tr>';
+                return;
+            }
+            levelTableBody.innerHTML = levels.map(level => `
+                <tr>
+                    <td>${level.title}</td>
+                    <td>${level.difficulty || 'N/A'}</td>
+                    <td>
+                        <span class="status-tag ${level.is_active ? 'status-active' : 'status-inactive'}">
+                            ${level.is_active ? 'Activo' : 'Inactivo'}
+                        </span>
+                    </td>
+                    <td class="actions">
+                        <button onclick="editLevel('${level.id}')" class="edit-btn">Editar Preguntas</button>
+                        
+                        <button class="delete-btn" data-level-id="${level.id}">Eliminar</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', async (event) => {
+                    const levelId = event.target.dataset.levelId;
+                    const levelRow = event.target.closest('tr');
+                    const levelTitle = levelRow.querySelector('td').textContent;
+
+                    if (confirm(`¿Estás seguro de que quieres eliminar el nivel "${levelTitle}"? Esta acción es irreversible.`)) {
+                        const { error } = await supabase
+                            .from('library_levels')
+                            .delete()
+                            .eq('id', levelId);
+
+                        if (error) {
+                            alert('Error al eliminar el nivel: ' + error.message);
+                        } else {
+                            alert('Nivel eliminado con éxito.');
+                            levelRow.remove();
+                        }
+                    }
+                });
+            });
+        }
+        
+        function editLevel(levelId) {
+            window.location.href = `edit_level.html?id=${levelId}`;
+        }
+        
+        backToTopicsBtn.addEventListener('click', showTopicView);
+
+        addNewLevelBtn.addEventListener('click', () => {
+            const topicId = addNewLevelBtn.dataset.topicId;
+            // Asegúrate de que la ruta sea correcta si edit_level.html está en una subcarpeta
+            window.location.href = `edit_level.html?topic_id=${topicId}`;
+        });
+
+        // --- FUNCIONES PARA CONTROLAR MODALES ---
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        async function handleUpdateUser(e) {
+            e.preventDefault(); 
+            const id = editUserId.value;
+            const newFullName = editFullName.value;
+            const newRole = editRole.value;
+
+            const { error } = await supabase
+                .from('profiles')
+                .update({ full_name: newFullName, role: newRole })
+                .eq('id', id);
+
+            if (error) {
+                alert('Error al actualizar el usuario: ' + error.message);
+            } else {
+                alert('Usuario actualizado con éxito.');
+                closeModal('editUserModal');
+                fetchUsers();
+            }
+        }
+
+        
+        document.querySelectorAll('.modal .close-btn, .modal .secondary-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const modalId = e.currentTarget.closest('.modal').id;
+                closeModal(modalId);
+            });
+        });
+
+        editUserForm.addEventListener('submit', handleUpdateUser);
+        
+        // --- FUNCIONALIDAD PARA AÑADIR NUEVO TEMA ---
+        addTopicForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newTopicName = document.getElementById('newTopicName').value;
+            const newTopicDescription = document.getElementById('newTopicDescription').value;
+
+            if (!newTopicName) {
+                alert('El nombre del tema es obligatorio.');
+                return;
+            }
+
+            const { error } = await supabase
+                .from('library_topics')
+                .insert([{ name: newTopicName, description: newTopicDescription }]);
+
+            if (error) {
+                alert('Error al añadir el tema: ' + error.message);
+            } else {
+                alert('¡Tema añadido con éxito!');
+                addTopicForm.reset(); // Limpiar el formulario
+                closeModal('addTopicModal'); // Cerrar el modal
+                fetchTopics(); // Recargar la lista de temas
+            }
+        });
+
+        // --- FUNCIONALIDAD DE TEMA CLARO/OSCURO (NUEVO) ---
+        function applyTheme(isLightMode) {
+            if (isLightMode) {
+                document.body.classList.add('light-mode');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                currentThemeName.textContent = 'Claro';
+            } else {
+                document.body.classList.remove('light-mode');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                currentThemeName.textContent = 'Oscuro';
+            }
+        }
+
+    </script>
+</body>
+</html>

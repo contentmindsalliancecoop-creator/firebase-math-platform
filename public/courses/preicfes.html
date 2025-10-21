@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulacro PREICFES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/course_styles.css">
+</head>
+<body>
+
+    <header class="course-header">
+        <div class="container flex justify-between items-center">
+            <div class="logo">CONTENTMINDS</div>
+            <a href="../index.html" class="back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h17.25" />
+                </svg>
+                Volver al Inicio
+            </a>
+        </div>
+    </header>
+
+    <main class="course-content">
+        <div class="container">
+            <div class="flex items-center mb-4">
+                <img src="../img/Logo2.png" alt="Logo PREICFES" class="w-20 h-20 mr-4 object-contain">
+                <h1 class="">Simulacro PREICFES</h1>
+            </div>
+            <p class="subtitle">¡Prepárate para el examen ICFES y asegura tu futuro!</p>
+            
+            <p>Nuestro Simulacro PREICFES es una herramienta exhaustiva diseñada para prepararte de manera efectiva para el examen oficial de Colombia. Ofrece una experiencia idéntica a la prueba real, con preguntas actualizadas por cada área de conocimiento y un temporizador que simula las condiciones de tiempo. Recibirás un análisis detallado de tus resultados para identificar fortalezas y áreas de mejora, maximizando tus posibilidades de éxito.</p>
+
+            <div class="course-card">
+                <h2>¿Por qué elegir nuestro Simulacro PREICFES?</h2>
+                <ul>
+                    <li>**Formato Realista:** Interfaz y estructura de preguntas idénticas al examen ICFES.</li>
+                    <li>**Contenido Actualizado:** Preguntas desarrolladas por expertos, alineadas con los currículos actuales.</li>
+                    <li>**Análisis de Desempeño:** Reportes detallados por área y competencia para un estudio dirigido.</li>
+                    <li>**Gestión del Tiempo:** Cronómetro integrado para practicar el manejo efectivo del tiempo.</li>
+                    <li>**Retroalimentación Personalizada:** Explicaciones claras para cada respuesta correcta e incorrecta.</li>
+                    <li>**Acceso Flexible:** Realiza el simulacro a tu ritmo, desde cualquier lugar y dispositivo.</li>
+                </ul>
+                <a href="#" class="btn-primary">Empezar simulacro ahora</a>
+            </div>
+            
+            <div class="course-card mt-8">
+                <h2>Áreas Cubiertas</h2>
+                <p>Nuestro simulacro abarca todas las áreas evaluadas por el ICFES, incluyendo:</p>
+                <ul>
+                    <li>Lectura Crítica</li>
+                    <li>Matemáticas</li>
+                    <li>Ciencias Naturales (Física, Química, Biología)</li>
+                    <li>Ciencias Sociales y Competencias Ciudadanas</li>
+                    <li>Inglés</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <footer class="course-footer">
+        <p>&copy; 2025 ContentMinds. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const body = document.body;
+            const savedTheme = localStorage.getItem('theme'); 
+            if (savedTheme === 'light-mode') {
+                body.classList.add('light-mode');
+            } else {
+                body.classList.remove('light-mode');
+            }
+        });
+    </script>
+</body>
+</html>

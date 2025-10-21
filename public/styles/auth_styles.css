@@ -1,0 +1,233 @@
+/* auth_styles.css */
+
+/* Importa las variables de tema desde course_styles.css */
+@import url('./course_styles.css');
+
+/* Estilos para el body de las páginas de autenticación */
+body.auth-page {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--color-bg-body) !important; /* Fondo del body según el tema */
+    color: var(--color-text-secondary) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 1rem;
+    margin: 0;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Contenedor principal del formulario (la tarjeta blanca/oscura) */
+.auth-container {
+    background-color: var(--color-bg-card) !important; /* Fondo de la tarjeta según el tema */
+    border: 1px solid var(--color-border) !important;
+    padding: 2.5rem; /* p-10 */
+    border-radius: 1.5rem; /* rounded-2xl */
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); /* shadow-2xl */
+    max-width: 24rem; /* max-w-sm */
+    width: 100%;
+    text-align: center;
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.auth-container h1 {
+    font-size: 1.875rem; /* text-2xl */
+    font-weight: 700; /* font-bold */
+    color: var(--color-text-primary) !important;
+    margin-bottom: 0.5rem;
+}
+
+.auth-container p.subtitle {
+    color: var(--color-text-secondary) !important;
+    margin-bottom: 2rem;
+}
+
+/* Icono */
+.auth-icon-wrapper {
+    display: inline-block;
+    background-color: var(--color-accent-main) !important; /* Color de acento para el fondo del icono */
+    padding: 0.75rem; /* p-3 */
+    border-radius: 9999px; /* rounded-full */
+    margin-bottom: 1rem;
+    transition: background-color 0.3s ease;
+}
+
+.auth-icon {
+    width: 2rem; /* w-8 */
+    height: 2rem; /* h-8 */
+    color: white !important; /* Icono siempre blanco */
+}
+
+/* Título de páginas internas (Crear una Cuenta, Recuperar Contraseña) */
+.auth-header-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem; /* Espacio entre flecha y texto */
+    text-align: left; /* Para que el texto no se centre con el icono */
+    margin-bottom: 2rem; /* Espacio debajo del título */
+}
+
+.auth-header-title .back-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-primary) !important;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.auth-header-title .back-arrow:hover {
+    color: var(--color-accent-main) !important;
+}
+
+.auth-header-title .back-arrow svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    stroke: currentColor;
+}
+
+.auth-header-title h1 {
+    font-size: 1.875rem; /* text-2xl */
+    font-weight: 700;
+    color: var(--color-text-primary) !important;
+    margin: 0; /* Remover margen por defecto */
+}
+
+
+/* Campos de formulario */
+.form-group {
+    margin-bottom: 1.25rem; /* space-y-5 para divs de 20px */
+    text-align: left;
+    position: relative; /* Para el placeholder flotante */
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.875rem; /* text-sm */
+    font-weight: 600; /* font-medium */
+    color: var(--color-text-primary) !important;
+    margin-bottom: 0.5rem;
+    position: absolute; /* Para el placeholder flotante */
+    top: 0.75rem; /* Ajustar según padding del input */
+    left: 1rem;
+    pointer-events: none; /* No bloquear clicks */
+    transition: all 0.2s ease;
+    opacity: 0; /* Oculto por defecto */
+}
+
+/* Estilo para label cuando el input está enfocado o tiene contenido */
+.form-group input:focus + label,
+.form-group input:not(:placeholder-shown) + label,
+.form-group select:focus + label,
+.form-group select:not([value=""]) + label {
+    top: -0.75rem; /* Mueve la etiqueta arriba del input */
+    left: 0;
+    font-size: 0.75rem !important; /* Más pequeño */
+    color: var(--color-text-secondary) !important;
+    opacity: 1;
+    background-color: var(--color-bg-card); /* Fondo para que no se vea el input debajo */
+    padding: 0 0.25rem;
+    border-radius: 0.25rem;
+    z-index: 10;
+}
+
+
+.form-group input[type="text"],
+.form-group input[type="password"],
+.form-group input[type="email"],
+.form-group select { /* Añadido select */
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem; /* px-4 py-3 */
+    background-color: var(--color-bg-body) !important; /* Fondo del input/select según el tema */
+    border: 1px solid var(--color-border) !important;
+    border-radius: 0.5rem; /* rounded-lg */
+    color: var(--color-text-primary) !important; /* Texto del input/select según el tema */
+    transition: all 0.2s ease;
+    -webkit-appearance: none; /* Eliminar estilos por defecto en select para más control */
+    -moz-appearance: none;
+    appearance: none;
+}
+
+.form-group input::placeholder,
+.form-group select option[value=""][disabled] { /* Placeholder para inputs y primera opción de select */
+    color: var(--color-text-secondary); /* Placeholder según el tema */
+    opacity: 0.7;
+}
+
+.form-group input:focus,
+.form-group select:focus { /* Foco para inputs y select */
+    border-color: var(--color-accent-main) !important;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(var(--color-accent-main-rgb), 0.2); /* Sombra de foco más suave */
+}
+
+/* Estilos específicos para el dropdown del select */
+.form-group select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3e%3cpath d='M7 7l3-3 3 3m0 6l-3 3-3-3' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e"); /* Flecha SVG */
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1.25em 1.25em;
+    padding-right: 2.5rem; /* Espacio para la flecha */
+}
+body.light-mode .form-group select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3e%3cpath d='M7 7l3-3 3 3m0 6l-3 3-3-3' stroke='%234B5563' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e"); /* Flecha SVG más oscura para modo claro */
+}
+
+
+/* Botón principal de autenticación */
+.btn-auth-primary {
+    width: 100%;
+    background-color: var(--color-accent-main) !important;
+    color: white !important;
+    font-weight: 700; /* font-bold */
+    padding: 0.75rem 1rem; /* py-3 */
+    border-radius: 0.5rem; /* rounded-lg */
+    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    margin-top: 1.5rem; /* espacio para el botón */
+}
+
+.btn-auth-primary:hover {
+    background-color: var(--color-accent-hover) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Enlaces al final del formulario */
+.auth-links {
+    margin-top: 2rem; /* mt-6 */
+    font-size: 0.875rem; /* text-sm */
+}
+
+.auth-links p {
+    color: var(--color-text-secondary) !important;
+    margin-bottom: 0.5rem;
+}
+
+.auth-links a {
+    font-weight: 600; /* font-semibold */
+    color: var(--color-accent-main) !important; /* Links de acento */
+    text-decoration: none;
+    transition: color 0.2s ease, text-decoration 0.2s ease;
+}
+
+.auth-links a:hover {
+    color: var(--color-accent-hover) !important;
+    text-decoration: underline;
+}
+
+/* Mensajes de error */
+.auth-error-message {
+    color: #ef4444 !important; /* red-500 */
+    font-size: 0.875rem;
+    margin-top: 1rem;
+    text-align: center;
+}
+
+/* Transiciones para el modo oscuro/claro */
+.auth-container, .form-group input, .form-group select, .auth-icon-wrapper, .btn-auth-primary, .auth-links a {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+}

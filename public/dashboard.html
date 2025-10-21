@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cargando Dashboard...</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@latest/dist/umd/supabase.min.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/dashboard_styles.css"> 
+    <style>
+        body {
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: var(--color-bg-body);
+            color: var(--color-text-secondary);
+            font-family: 'Inter', sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            background-color: var(--color-bg-card);
+            border-radius: 12px;
+            box-shadow: var(--shadow-card);
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .loader {
+            border: 4px solid rgba(var(--color-text-primary-rgb), 0.2);
+            border-top: 4px solid var(--color-accent-main);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        h1 {
+            color: var(--color-text-primary);
+            margin-bottom: 1rem;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="dashboard-page">
+    <div class="container">
+        <div class="loader" id="loader"></div>
+        <h1 id="mainTitle">Cargando tu dashboard...</h1>
+        </div>
+
+    <script>
+        const SUPABASE_URL = 'https://qiopngykkrpndatbywcm.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpb3BuZ3lra3JwbmRhdGJ5d2NtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3Nzg2MjgsImV4cCI6MjA3NTM1NDYyOH0.oN-LPkECH4V_9y20F4zPvlRlMVOAe0_pb5QQqLyf1zA';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const loaderElement = document.getElementById('loader');
+        const mainTitleElement = document.getElementById('mainTitle');
+
+        // Función para limpiar caché y datos de cliente (localStorage, sessionStorage)
+        function cleanClientData() {
+            console.log("[Clean Data] Limpiando localStorage y sessionStorage...");
+            localStorage.clear();
+            sessionStorage.clear();
+        }
+
+        // Ya no necesitamos performLogout aquí, solo en los dashboards finales si tienen un botón de logout
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const body = document.body;
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light-mode') {
+                body.classList.add('light-mode');
+            } else {
+                body.classList.remove('light-mode');
+            }
+
+            loaderElement.classList.remove('hidden');
+            mainTitleElement.textContent = "Cargando tu dashboard...";
+
+            try {
+                // 1. Obtener la sesión del usuario de Supabase Auth
+                const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+                if (authError || !user) {
+                    console.warn('[Dashboard Redirect] No user session, attempting cleanup and redirect to login.');
+                    cleanClientData(); 
+                    window.location.href = 'login.html';
+                    return; 
+                }
+
+                console.log("[Dashboard Redirect] User authenticated. Fetching profile for role:", user.id);
+
+                // 2. Si hay un usuario, consultar la tabla 'profiles' para obtener su rol
+                const { data: profileData, error: profileError } = await supabase
+                    .from('profiles')
+                    .select('role') 
+                    .eq('id', user.id) 
+                    .single(); 
+
+                if (profileError || !profileData || !profileData.role) {
+                    const errorMessage = 'Error al cargar tu perfil o rol.';
+                    const errorDetails = profileError ? profileError.message : 'Rol no encontrado en el perfil.';
+                    console.error('[Dashboard Redirect] Profile or role error:', errorMessage, errorDetails);
+                    cleanClientData();
+                    window.location.href = `redirect_error.html?msg=${encodeURIComponent(errorMessage)}&details=${encodeURIComponent(errorDetails)}`;
+                    return;
+                }
+
+                const userRole = profileData.role; 
+                console.log('[Dashboard Redirect] User role found:', userRole);
+
+                // 3. Redireccionar basada en el rol
+                let redirectPath = '';
+                switch (userRole) {
+                    case 'admin':
+                        redirectPath = 'admin_dashboard.html';
+                        break;
+                    case 'teacher':
+                        redirectPath = 'teacher_dashboard.html';
+                        break;
+                    case 'student':
+                        redirectPath = 'student_dashboard.html';
+                        break;
+                    default:
+                        const errorMessage = 'Rol de usuario desconocido o no autorizado.';
+                        const errorDetails = `El rol '${userRole}' no es reconocido o no tiene un dashboard asociado.`;
+                        console.error('[Dashboard Redirect] Unknown role:', errorMessage, errorDetails);
+                        cleanClientData();
+                        window.location.href = `redirect_error.html?msg=${encodeURIComponent(errorMessage)}&details=${encodeURIComponent(errorDetails)}`;
+                        return;
+                }
+
+                // Si se encontró un rol válido y una ruta de redirección
+                if (redirectPath) {
+                    console.log(`[Dashboard Redirect] Redirecting to: ${redirectPath}`);
+                    window.location.href = redirectPath;
+                } else {
+                    // Esto debería ser capturado por el default, pero como fallback
+                    throw new Error('No valid redirect path determined.');
+                }
+
+            } catch (e) {
+                console.error('Error en dashboard.html durante la verificación del rol:', e);
+                const errorMessage = 'Ha ocurrido un error inesperado al determinar tu rol.';
+                const errorDetails = e.message || 'Error desconocido.';
+                cleanClientData(); 
+                window.location.href = `redirect_error.html?msg=${encodeURIComponent(errorMessage)}&details=${encodeURIComponent(errorDetails)}`;
+            }
+        });
+    </script>
+</body>
+</html>

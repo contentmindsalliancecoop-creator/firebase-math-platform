@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFlow - Curso de Programación</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/course_styles.css">
+</head>
+<body>
+
+    <header class="course-header">
+        <div class="container flex justify-between items-center">
+            <div class="logo">CONTENTMINDS</div>
+            <a href="../index.html" class="back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h17.25" />
+                </svg>
+                Volver al Inicio
+            </a>
+        </div>
+    </header>
+
+    <main class="course-content">
+        <div class="container">
+            <div class="flex items-center mb-4">
+                <img src="../img/Logo3.png" alt="Logo CodeFlow" class="w-20 h-20 mr-4 object-contain">
+                <h1 class="">Curso de Programación: CodeFlow</h1>
+            </div>
+            <p class="subtitle">¡Transforma tus ideas en soluciones tecnológicas!</p>
+            
+            <p>CodeFlow es tu puerta de entrada al fascinante mundo de la programación. Este curso integral te lleva desde los conceptos más básicos hasta el desarrollo de proyectos complejos, cubriendo lenguajes de alta demanda como Python, JavaScript y Java. Explorarás el desarrollo web (frontend y backend), la lógica de bases de datos y la creación de aplicaciones móviles, con un enfoque práctico que te permitirá construir un portafolio robusto y estar listo para el mercado laboral.</p>
+
+            <div class="course-card">
+                <h2>¿Qué módulos incluye CodeFlow?</h2>
+                <ul>
+                    <li>**Fundamentos de Programación:** Lógica, algoritmos y resolución de problemas.</li>
+                    <li>**Python para Principiantes y Avanzados:** Scripts, manejo de datos y librerías.</li>
+                    <li>**Desarrollo Web Frontend:** HTML5, CSS3, JavaScript moderno y frameworks (React/Vue).</li>
+                    <li>**Desarrollo Web Backend:** APIs con Node.js (Express) o Python (Django/Flask).</li>
+                    <li>**Bases de Datos:** Diseño y manejo con SQL (PostgreSQL/MySQL) y NoSQL (MongoDB).</li>
+                    <li>**Principios de Desarrollo Móvil:** Introducción a la creación de apps nativas o híbridas.</li>
+                    <li>**Control de Versiones:** Dominio de Git y GitHub para proyectos colaborativos.</li>
+                </ul>
+                <a href="#" class="btn-primary">Ver temario completo</a>
+            </div>
+            
+            <div class="course-card mt-8">
+                <h2>Proyectos Prácticos</h2>
+                <p>Cada módulo culmina con proyectos prácticos que refuerzan tus conocimientos y te permiten aplicar lo aprendido en situaciones reales. Desde calculadoras y juegos simples hasta una aplicación web completa con base de datos, construirás un sólido portafolio que mostrará tus habilidades a futuros empleadores.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="course-footer">
+        <p>&copy; 2025 ContentMinds. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const body = document.body;
+            const savedTheme = localStorage.getItem('theme'); 
+            if (savedTheme === 'light-mode') {
+                body.classList.add('light-mode');
+            } else {
+                body.classList.remove('light-mode');
+            }
+        });
+    </script>
+</body>
+</html>

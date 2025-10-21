@@ -1,0 +1,225 @@
+/* course_styles.css */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+/* Variables CSS para el tema oscuro (por defecto) y claro */
+:root {
+    /* Colores del tema oscuro */
+    --color-bg-body: #0f172a; /* slategray-900 */
+    --color-bg-header-footer: #1e293b; /* slategray-800 */
+    --color-bg-card: #334155; /* slategray-700 */
+    --color-border: #475569; /* slategray-600 */
+
+    --color-text-primary: #f8fafc; /* slategray-50 (casi blanco) */
+    --color-text-secondary: #cbd5e1; /* slategray-300 */
+    --color-accent-main: #6366f1; /* indigo-500 */
+    --color-accent-hover: #818cf8; /* indigo-400 */
+    --color-link-secondary: #cbd5e1; /* un gris claro para el link de volver al inicio */
+    --color-link-secondary-hover: #f8fafc; /* blanco para hover */
+}
+
+/* Modo claro (se activa con la clase .light-mode en el body) */
+body.light-mode {
+    /* Colores del tema claro */
+    --color-bg-body: #f8fafc; /* slategray-50 (casi blanco) */
+    --color-bg-header-footer: #e2e8f0; /* slategray-200 */
+    --color-bg-card: #ffffff; /* blanco puro */
+    --color-border: #cbd5e1; /* slategray-300 */
+
+    --color-text-primary: #1e293b; /* slategray-800 */
+    --color-text-secondary: #475569; /* slategray-600 */
+    --color-accent-main: #4f46e5; /* indigo-600 */
+    --color-accent-hover: #6366f1; /* indigo-500 */
+    --color-link-secondary: #475569; /* un gris oscuro para el link de volver al inicio */
+    --color-link-secondary-hover: #1e293b; /* azul oscuro para hover */
+}
+
+
+/* Estilos globales - ¡Usando las variables y !important para override! */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--color-bg-body) !important;
+    color: var(--color-text-secondary) !important;
+    line-height: 1.6;
+    margin: 0;
+    transition: background-color 0.3s ease, color 0.3s ease; /* Transición suave para el modo oscuro */
+}
+
+h1, h2, h3 {
+    color: var(--color-text-primary) !important;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+/* Utilidades */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.flex { display: flex; }
+.justify-between { justify-content: space-between; }
+.items-center { align-items: center; }
+.mb-4 { margin-bottom: 1rem; }
+.mt-4 { margin-top: 1rem; }
+.mt-8 { margin-top: 2rem; }
+
+
+/* Header */
+.course-header {
+    background-color: var(--color-bg-header-footer) !important;
+    border-bottom: 1px solid var(--color-border) !important;
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.course-header .logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text-primary) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Botón "Volver al Inicio" - Moderno, sutil y elegante */
+.course-header .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-link-secondary) !important; /* Usamos el nuevo color para links secundarios */
+    background-color: transparent; /* Fondo transparente */
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.course-header .back-link:hover {
+    color: var(--color-link-secondary-hover) !important;
+    background-color: rgba(99, 102, 241, 0.1); /* Sutil fondo de acento en hover */
+    transform: translateY(-1px);
+}
+
+.course-header .back-link svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    stroke: currentColor; /* El icono toma el color del texto */
+}
+
+
+/* Main Content */
+.course-content {
+    padding: 4rem 0;
+    min-height: calc(100vh - 12rem); /* Para que el footer esté abajo en páginas cortas */
+}
+
+.course-content h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--color-text-primary) !important;
+    margin-bottom: 1rem;
+}
+
+.course-content .subtitle {
+    font-size: 1.25rem;
+    color: var(--color-text-secondary) !important;
+    margin-bottom: 2rem;
+}
+
+.course-content p {
+    margin-bottom: 1.5rem;
+    color: var(--color-text-secondary) !important;
+}
+
+.course-content ul {
+    list-style: disc;
+    margin-left: 1.5rem;
+    margin-bottom: 1.5rem;
+    color: var(--color-text-secondary) !important;
+}
+
+.course-content ul li {
+    margin-bottom: 0.5rem;
+}
+
+
+/* Course Card (Caja de contenido principal) */
+.course-card {
+    background-color: var(--color-bg-card) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: 0.75rem;
+    padding: 2.5rem;
+    margin-top: 3rem;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.course-card h2 {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    color: var(--color-text-primary) !important;
+}
+
+/* Botón principal - Moderno */
+.course-card .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-accent-main) !important;
+    color: white !important; /* Siempre blanco para el texto del botón principal */
+    padding: 0.85rem 2rem;
+    border-radius: 0.75rem;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.05rem;
+    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    margin-top: 1.5rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    border: none;
+    cursor: pointer;
+}
+
+.course-card .btn-primary:hover {
+    background-color: var(--color-accent-hover) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.course-card .text-sm {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary) !important;
+    margin-top: 0.75rem;
+}
+
+/* Spinner y deshabilitado para MateUp */
+.spinner {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.disabled-link {
+    pointer-events: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Footer */
+.course-footer {
+    background-color: var(--color-bg-header-footer) !important;
+    border-top: 1px solid var(--color-border) !important;
+    padding: 2rem 0;
+    text-align: center;
+    color: var(--color-text-secondary) !important;
+    margin-top: 4rem;
+}

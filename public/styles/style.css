@@ -1,0 +1,178 @@
+/* public/styles/style.css */
+
+/* --- Variables de Color (Modo Oscuro por defecto) --- */
+:root {
+    /* Modo Oscuro */
+    --bg-dark: #0D1117;
+    --bg-medium: #161B22;
+    --bg-light: #21262D; /* Para elementos que necesitan un poco más de contraste */
+    --border-color: #30363D;
+    --text-primary: #E6EDF3;
+    --text-secondary: #8B949E;
+    --accent-blue: #2F81F7;
+    --accent-glow: rgba(47, 129, 247, 0.4);
+
+    /* Animación de fondo sutil */
+    --bg-gradient: radial-gradient(circle at 10% 20%, rgba(47, 129, 247, 0.1) 0%, transparent 20%),
+                   radial-gradient(circle at 90% 80%, rgba(47, 129, 247, 0.08) 0%, transparent 25%);
+}
+
+/* --- Variables de Color (Modo Claro) --- */
+body.light-mode {
+    --bg-dark: #FFFFFF; /* Blanco para el fondo */
+    --bg-medium: #F5F7FA; /* Gris muy claro para tarjetas */
+    --bg-light: #EBEFF5;
+    --border-color: #D1D8E0;
+    --text-primary: #1A202C; /* Negro oscuro */
+    --text-secondary: #4A5568; /* Gris oscuro */
+    --accent-blue: #4C51BF; /* Un azul más clásico para el modo claro */
+    --accent-glow: rgba(76, 81, 191, 0.2); /* Resplandor para el azul */
+
+    --bg-gradient: radial-gradient(circle at 10% 20%, rgba(76, 81, 191, 0.05) 0%, transparent 20%),
+                   radial-gradient(circle at 90% 80%, rgba(76, 81, 191, 0.03) 0%, transparent 25%);
+}
+
+/* --- Estilos Base --- */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    transition: background-color 0.5s ease, color 0.5s ease;
+    background-image: var(--bg-gradient); /* Aplica el degradado de fondo */
+    background-size: 200% 200%;
+    animation: gradientShift 10s ease infinite alternate; /* Animación sutil */
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 100%; }
+}
+
+/* --- Clases de Tema Personalizado --- */
+.bg-dark-theme { background-color: var(--bg-dark); }
+.bg-medium-theme { background-color: var(--bg-medium); }
+.bg-light-theme { background-color: var(--bg-light); }
+.border-theme { border-color: var(--border-color); }
+.text-primary-theme { color: var(--text-primary); }
+.text-secondary-theme { color: var(--text-secondary); }
+.accent-blue-theme { color: var(--accent-blue); }
+
+/* Resplandor para texto de acento */
+.text-glow {
+    text-shadow: 0 0 15px var(--accent-glow);
+}
+
+/* Tarjeta con borde y fondo sutil */
+.feature-card {
+    background-color: var(--bg-medium);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem; /* rounded-xl */
+    padding: 2rem; /* p-8 */
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* Botón principal personalizado */
+.btn-primary {
+    background-color: var(--accent-blue);
+    color: white;
+    font-weight: bold;
+    padding: 0.75rem 2rem; /* py-3 px-8 */
+    border-radius: 0.5rem; /* rounded-lg */
+    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    display: inline-block;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+.btn-primary:hover {
+    background-color: color-mix(in srgb, var(--accent-blue) 90%, white 10%); /* Un tono un poco más claro */
+    transform: scale(1.05);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Botón secundario */
+.btn-secondary {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-weight: bold;
+    padding: 0.75rem 2rem; /* py-3 px-8 */
+    border-radius: 0.5rem; /* rounded-lg */
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    display: inline-block;
+    text-decoration: none;
+}
+.btn-secondary:hover {
+    background-color: var(--bg-light);
+    color: var(--text-primary);
+    border-color: color-mix(in srgb, var(--border-color) 70%, var(--accent-blue) 30%);
+}
+
+/* Estilos específicos para la sección de cursos/productos */
+.product-item {
+    background-color: var(--bg-medium);
+    border: 1px solid var(--border-color);
+    border-radius: 1rem; /* rounded-xl */
+    padding: 2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+.product-item:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    border-color: var(--accent-blue);
+}
+.product-icon-wrapper {
+    flex-shrink: 0; /* Evita que el wrapper del icono se encoja */
+    padding: 0.75rem;
+    border-radius: 0.75rem; /* rounded-lg */
+    background-color: var(--bg-light); /* Fondo para el icono */
+    border: 1px solid var(--border-color);
+}
+.product-icon {
+    width: 2.5rem; /* w-10 */
+    height: 2.5rem; /* h-10 */
+    color: var(--accent-blue); /* Color del icono */
+}
+
+/* Estilos para el switcher de tema */
+#theme-toggle {
+    background-color: var(--bg-light);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.5rem 0.75rem;
+    border-radius: 9999px; /* rounded-full */
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+#theme-toggle:hover {
+    background-color: var(--bg-medium);
+}
+#theme-toggle svg {
+    width: 1.25rem; /* w-5 */
+    height: 1.25rem; /* h-5 */
+    transition: color 0.3s ease;
+}
+#theme-toggle span {
+    margin-left: 0.5rem;
+    font-size: 0.875rem; /* text-sm */
+}
+
+/* Animaciones de entrada (ejemplo con Intersection Observer) */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+.animate-on-scroll.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}

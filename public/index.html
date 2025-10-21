@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContentMinds - La Plataforma Educativa Definitiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/style.css">
+    
+    
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@latest/dist/umd/supabase.min.js"></script>
+
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+        .disabled-link {
+            pointer-events: none;
+            color: #6b7280; /* gray-500 */
+        }
+    </style>
+
+</head>
+<body>
+
+    <header class="bg-dark-theme sticky top-0 z-50 border-b border-theme">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-primary-theme">CONTENTMINDS</div>
+            <div class="hidden md:flex items-center space-x-8 text-secondary-theme">
+                <a href="#features" class="hover:text-primary-theme transition">Características</a>
+                <a href="#courses" class="hover:text-primary-theme transition">Cursos</a>
+                <a href="login.html" class="hover:text-primary-theme transition">Log In</a>
+                <button id="theme-toggle" aria-label="Cambiar tema">
+                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display: none;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display: none;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+                    <span>Modo <span class="current-theme-name">Oscuro</span></span>
+                </button>
+            </div>
+            <a href="login.html" class="btn-primary hidden md:block">
+                Empezar Ahora
+            </a>
+        </nav>
+    </header>
+
+    <main class="relative overflow-hidden">
+        <div class="container mx-auto px-6 py-16 md:py-20 text-center relative z-10">
+            <h1 class="text-4xl md:text-6xl font-extrabold text-primary-theme leading-tight"> La Inteligencia Colectiva que
+                <span class="text-glow accent-blue-theme">Impulsa la Educación</span>.
+            </h1>
+            <p class="mt-6 text-lg text-secondary-theme max-w-3xl mx-auto">
+                Una plataforma integral que unifica el seguimiento académico y potencia el aprendizaje interactivo y fortalece la comunicación entre estudiantes, padres y profesores.
+            </p>
+            <div class="mt-10 flex justify-center space-x-4 animate-on-scroll">
+                <a href="login.html" class="btn-primary">Crear Cuenta Gratis</a>
+                <a href="#features" class="btn-secondary">Descubrir Características</a>
+            </div>
+            
+            <div class="mt-12 relative w-full max-w-4xl mx-auto animate-on-scroll">
+                <img src="/img/isotipo_pc.png" alt="Plataforma de estudio colaborativa en una laptop" class="w-full h-auto">
+            </div>
+
+        </div>
+    </main>
+
+    <section id="features" class="py-24 bg-medium-theme border-t border-b border-theme">
+        <div class="container mx-auto px-6 space-y-24">
+
+            <div class="grid md:grid-cols-2 gap-12 items-center animate-on-scroll">
+                <div>
+                    <span class="font-bold accent-blue-theme text-sm uppercase tracking-wider">VISIBILIDAD TOTAL</span>
+                    <h2 class="text-3xl md:text-4xl font-bold mt-2 text-primary-theme">Seguimiento de Progreso en Tiempo Real</h2>
+                    <p class="mt-4 text-secondary-theme leading-relaxed">Los padres y profesores pueden acceder a dashboards detallados para monitorear calificaciones, asistencia y desarrollo de competencias, permitiendo una intervención temprana y un apoyo personalizado.</p>
+                    <ul class="mt-6 space-y-3 text-secondary-theme">
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 mr-3 accent-blue-theme flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                            <span>Reportes detallados y personalizables por materia, alumno y periodo.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 mr-3 accent-blue-theme flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                            <span>Alertas automáticas sobre cambios de rendimiento y hitos importantes.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="relative p-4 rounded-xl bg-light-theme border border-theme shadow-lg w-full md:w-4/5 lg:w-3/4 mx-auto">
+                    <img src="img/Isotipo2.png" alt="Dashboard de Progreso del Estudiante" class="rounded-lg shadow-xl border border-theme">
+                    <div class="absolute -bottom-4 -left-4 w-24 h-24 bg-accent-blue-theme rounded-full mix-blend-multiply opacity-20 filter blur-xl"></div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 items-center animate-on-scroll">
+                <div class="relative p-4 rounded-xl bg-light-theme border border-theme shadow-lg md:order-last w-full md:w-4/5 lg:w-3/4 mx-auto">
+                    <img src="img/Isotipo3.png" alt="Módulo de Aprendizaje Interactivo" class="rounded-lg shadow-xl border border-theme">
+                    <div class="absolute -top-4 -right-4 w-24 h-24 bg-accent-blue-theme rounded-full mix-blend-multiply opacity-20 filter blur-xl"></div>
+                </div>
+                <div class="md:order-first">
+                    <span class="font-bold accent-blue-theme text-sm uppercase tracking-wider">APRENDIZAJE ACTIVO</span>
+                    <h2 class="text-3xl md:text-4xl font-bold mt-2 text-primary-theme">Herramientas que Inspiran Curiosidad</h2>
+                    <p class="mt-4 text-secondary-theme leading-relaxed">Nuestros módulos de cursos incluyen simulacros, ejercicios prácticos y contenido multimedia diseñado para captar la atención del estudiante y reforzar el conocimiento de manera efectiva y divertida.</p>
+                    <a href="#courses" class="btn-primary mt-8">Explorar Módulos</a>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 items-center animate-on-scroll">
+                <div>
+                    <span class="font-bold accent-blue-theme text-sm uppercase tracking-wider">CONECTIVIDAD</span>
+                    <h2 class="text-3xl md:text-4xl font-bold mt-2 text-primary-theme">Comunicación Fluida e Instantánea</h2>
+                    <p class="mt-4 text-secondary-theme leading-relaxed">Una plataforma integrada que facilita la comunicación directa entre padres, profesores y estudiantes. Anuncios importantes, chats privados y foros de discusión en un solo lugar.</p>
+                    <ul class="mt-6 space-y-3 text-secondary-theme">
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 mr-3 accent-blue-theme flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.004 9.004 0 01-7.5-3.583M12 21c-3.6 0-6.6-2-9-5a9.004 9.004 0 01-7.5-3.583C2.25 10.334 3 6 4.5 3.5C5.873 2.007 8.007 1 12 1s6.127 1 7.5 3.5c1.5 2.5 2.25 6.834 0 10.417" /></svg>
+                            <span>Chats privados y grupales para una interacción eficaz.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 mr-3 accent-blue-theme flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.75 1.75 0 01-2.5 .952c-.524-.145-.764-.732-.472-1.298l-.49-1.077a.75.75 0 011.23-.559l.926.602c.045.03.09.052.13.064l1.5.45c.42.126.87-.091.996-.511l.926-.602c.045-.03.09-.052.13-.064l1.5-.45c.42-.126.87-.091.996-.511" /></svg>
+                            <span>Tablones de anuncios y notificaciones para eventos y tareas.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="relative p-4 rounded-xl bg-light-theme border border-theme shadow-lg w-full md:w-4/5 lg:w-3/4 mx-auto">
+                    <img src="img/Isotipo4.png" alt="Interfaz de Chat de la Plataforma" class="rounded-lg shadow-xl border border-theme">
+                    <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-accent-blue-theme rounded-full mix-blend-multiply opacity-20 filter blur-xl"></div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+<section id="courses" class="py-24">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-16 animate-on-scroll">
+            <h2 class="text-4xl font-extrabold text-primary-theme">Nuestros Cursos Principales</h2>
+            <p class="mt-4 text-lg text-secondary-theme">Programas estructurados para alcanzar la excelencia académica.</p>
+        </div>
+        
+        <div class="grid md:grid-cols-1 lg:grid-cols-2 gap-8">
+            <a href="courses/lingualeap.html" class="product-item animate-on-scroll group block p-6 bg-medium-theme rounded-lg shadow-xl border border-theme hover:border-accent-blue-theme transition-all duration-300">
+                <div class="product-icon-wrapper w-16 h-16 mb-4 flex-shrink-0 flex items-center justify-center"> 
+                    <img src="img/Logo1.png" alt="Logo LinguaLeap" class="w-10 h-10 object-contain">
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-primary-theme group-hover:text-accent-blue-theme transition">Curso de Inglés: LinguaLeap</h3>
+                    <p class="mt-2 text-secondary-theme">Domina el inglés a través de lecciones dinámicas, práctica de vocabulario, pronunciación, gramática y conversaciones. Desde A1 hasta C2, con certificación al completar niveles.</p>
+                    <span class="inline-block mt-4 text-sm font-semibold accent-blue-theme group-hover:underline">Más Información &rarr;</span>
+                </div>
+            </a>
+
+            <a href="courses/preicfes.html" class="product-item animate-on-scroll group block p-6 bg-medium-theme rounded-lg shadow-xl border border-theme hover:border-accent-blue-theme transition-all duration-300">
+                <div class="product-icon-wrapper w-16 h-16 mb-4 flex-shrink-0 flex items-center justify-center">
+                    <img src="img/Logo2.png" alt="Logo PREICFES" class="w-10 h-10 object-contain">
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-primary-theme group-hover:text-accent-blue-theme transition">Simulacro PREICFES</h3>
+                    <p class="mt-2 text-secondary-theme">Una herramienta integral para prepararte de manera efectiva para el examen oficial del ICFES en Colombia. Con preguntas actualizadas y estructuradas según el formato del examen real, te brindamos la oportunidad de practicar y familiarizarte con la prueba en un entorno similar al oficial.</p>
+                    <span class="inline-block mt-4 text-sm font-semibold accent-blue-theme group-hover:underline">Iniciar Simulacro &rarr;</span>
+                </div>
+            </a>
+            
+            <a href="courses/codeflow.html" class="product-item animate-on-scroll group block p-6 bg-medium-theme rounded-lg shadow-xl border border-theme hover:border-accent-blue-theme transition-all duration-300">
+                <div class="product-icon-wrapper w-16 h-16 mb-4 flex-shrink-0 flex items-center justify-center">
+                    <img src="img/Logo3.png" alt="Logo CodeFlow" class="w-10 h-10 object-contain">
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-primary-theme group-hover:text-accent-blue-theme transition">Curso de Programación: CodeFlow</h3>
+                    <p class="mt-2 text-secondary-theme">Aprende los fundamentos y habilidades avanzadas para convertirte en un programador competente en lenguajes populares como Python, Java, C++, desarrollo web y móvil. Desde cero hasta proyectos avanzados.</p>
+                    <span class="inline-block mt-4 text-sm font-semibold accent-blue-theme group-hover:underline">Ver Temario &rarr;</span>
+                </div>
+            </a>
+
+            <a href="courses/mateup.html" class="product-item animate-on-scroll group block p-6 bg-medium-theme rounded-lg shadow-xl border border-theme hover:border-accent-blue-theme transition-all duration-300">
+                <div class="product-icon-wrapper w-16 h-16 mb-4 flex-shrink-0 flex items-center justify-center">
+                    <img src="img/Logo4.png" alt="Logo MateUp" class="w-10 h-10 object-contain">
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-primary-theme group-hover:text-accent-blue-theme transition">MateUp: Tu App de Matemáticas</h3>
+                    <p class="mt-2 text-secondary-theme">Nuestra aplicación móvil para Android. Fortalece las habilidades matemáticas con ejercicios interactivos, lecciones personalizadas y seguimiento de progreso. ¡Descárgala y lleva tus matemáticas al siguiente nivel!</p>
+                    <span class="inline-block mt-4 text-sm font-semibold accent-blue-theme group-hover:underline">Ir a la página de descarga &rarr;</span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>     <footer class="border-t border-theme bg-dark-theme">
+        <div class="container mx-auto px-6 py-8 text-center text-secondary-theme">
+            <p>&copy; 2025 ContentMinds. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        const sunIcon = document.querySelector('.sun-icon');
+        const moonIcon = document.querySelector('.moon-icon');
+        const currentThemeName = document.querySelector('.current-theme-name');
+
+        // Función para aplicar el tema
+        function applyTheme(isLightMode) {
+            if (isLightMode) {
+                body.classList.add('light-mode');
+                sunIcon.style.display = 'block';
+                moonIcon.style.display = 'none';
+                currentThemeName.textContent = 'Claro';
+            } else {
+                body.classList.remove('light-mode');
+                sunIcon.style.display = 'none';
+                moonIcon.style.display = 'block';
+                currentThemeName.textContent = 'Oscuro';
+            }
+        }
+
+        // Cargar el tema guardado o por defecto (oscuro)
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light-mode') {
+            applyTheme(true);
+        } else {
+            applyTheme(false); // Por defecto, modo oscuro
+        }
+
+        // Toggle del tema al hacer clic en el botón
+        themeToggle.addEventListener('click', () => {
+            const isLightMode = body.classList.contains('light-mode');
+            applyTheme(!isLightMode);
+            localStorage.setItem('theme', !isLightMode ? 'light-mode' : 'dark-mode');
+        });
+
+        // Animación al hacer scroll
+        const elementsToAnimate = document.querySelectorAll('.animate-on-scroll');
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target); // Detener la observación después de la animación
+                }
+            });
+        }, {
+            threshold: 0.1 // El elemento es visible en un 10%
+        });
+
+        elementsToAnimate.forEach(element => {
+            observer.observe(element);
+        });
+    </script>
+    
+    <script>
+        // --- SCRIPT AUTOMÁTICO PARA BUSCAR EL ÚLTIMO RELEASE DE MATEUP ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Configuración de tu repositorio
+            const owner = 'contentmindsalliancecoop-creator';
+            const repo = 'attempt4'; // Asegúrate que este sea el nombre correcto del repo de MateUp
+            const apiUrl = `https://api.github.com/repos/${owner}/${repo}/releases/latest`;
+
+            // 2. Elementos de la página que vamos a actualizar
+            const downloadLink = document.getElementById('mateup-download-link');
+            const versionSpan = document.getElementById('mateup-version');
+            
+            // Icono de spinner para el estado de carga (SVG en línea)
+            const spinnerIcon = `<svg class="spinner w-4 h-4 inline-block mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+
+            // 3. Estado inicial de carga
+            if (downloadLink && versionSpan) {
+                downloadLink.innerHTML = `${spinnerIcon} <span>Buscando APK...</span>`;
+                downloadLink.classList.add('disabled-link');
+                versionSpan.textContent = 'Buscando...';
+
+                // 4. Hacemos la petición a la API de GitHub
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`Error de red: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Buscamos el archivo que termine en .apk
+                        const apkAsset = data.assets.find(asset => asset.name.endsWith('.apk'));
+
+                        if (apkAsset) {
+                            downloadLink.href = apkAsset.browser_download_url;
+                            downloadLink.innerHTML = `Descargar APK &rarr;`;
+                            downloadLink.classList.remove('disabled-link');
+                            versionSpan.textContent = data.tag_name; // Muestra la versión (ej. v1.0.0)
+                        } else {
+                            throw new Error('No se encontró un archivo .apk en el último release.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error al buscar el release:', error);
+                        downloadLink.innerHTML = `No disponible`;
+                        versionSpan.textContent = 'Error';
+                    });
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Nivel</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@latest/dist/umd/supabase.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+    /* ESTILOS GENERALES Y VARIABLES (Tus estilos base) */
+:root {
+    --color-bg-body: #121212;
+    --color-bg-card: #1E1E1E;
+    --color-bg-input: #2a2a2a;
+    --color-text-primary: #FFFFFF;
+    --color-text-secondary: #B3B3B3;
+    --color-border: #3c3c3c;
+    --color-accent-main: #1DB954;
+    --color-accent-hover: #1ED760;
+    --color-danger: #e04e4e;
+}
+
+/* LIGHT MODE STYLES */
+body.light-mode {
+    --color-bg-body: #F0F2F5;
+    --color-bg-card: #FFFFFF;
+    --color-bg-input: #FFFFFF;
+    --color-text-primary: #333333;
+    --color-text-secondary: #666666;
+    --color-border: #E0E0E0;
+    --color-accent-main: #007BFF;
+    --color-accent-hover: #0069D9;
+    --color-danger: #DC3545;
+}
+body.light-mode .page-header h1 { color: var(--color-text-primary); }
+body.light-mode .back-btn { background-color: #f8f9fa; border-color: #ced4da; color: var(--color-text-secondary); }
+body.light-mode .back-btn:hover { background-color: #e2e6ea; }
+body.light-mode .question-card { border-left-color: var(--color-accent-main); }
+body.light-mode .question-header h4 { color: var(--color-text-primary); }
+body.light-mode .delete-question-btn { color: var(--color-danger); }
+body.light-mode .primary-btn { background-color: var(--color-accent-main); color: white; }
+body.light-mode .primary-btn:hover { background-color: var(--color-accent-hover); }
+body.light-mode .secondary-btn { background-color: #e9ecef; color: #495057; }
+body.light-mode .secondary-btn:hover { background-color: #d3d9df; }
+body.light-mode input[type="text"],
+body.light-mode .question-text,
+body.light-mode .question-procedure,
+body.light-mode .option-text {
+    background-color: #fdfdfd;
+    border-color: #ced4da;
+    color: var(--color-text-primary);
+}
+body.light-mode .image-uploader label { background-color: #f8f9fa; border: 1px solid #ced4da; color: #333; }
+
+
+body { font-family: 'Inter', sans-serif; background-color: var(--color-bg-body); color: var(--color-text-primary); padding: 2rem; transition: background-color 0.3s, color 0.3s; padding-bottom: 120px; }
+.container { max-width: 900px; margin: auto; }
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+.page-header h1 { margin: 0; }
+.back-btn { background: none; border: 1px solid var(--color-border); color: var(--color-text-secondary); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; transition: background-color 0.2s, color 0.3s, border-color 0.3s; }
+.back-btn:hover { background-color: var(--color-bg-card); }
+.level-details-card { background-color: var(--color-bg-card); padding: 2rem; border-radius: 12px; margin-bottom: 2rem; transition: background-color 0.3s; }
+.form-group { margin-bottom: 1.5rem; }
+.form-group:last-child { margin-bottom: 0; }
+label { display: block; margin-bottom: 0.5rem; color: var(--color-text-secondary); font-weight: 600; transition: color 0.3s; }
+input[type="text"] { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--color-border); background-color: var(--color-bg-input); color: var(--color-text-primary); font-size: 1rem; box-sizing: border-box; transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
+
+/* Estilos de Preguntas */
+.question-card { background-color: var(--color-bg-card); padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; border-left: 4px solid var(--color-accent-main); transition: background-color 0.3s, border-color 0.3s; }
+.question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.question-header h4 { margin: 0; font-size: 1.2rem; }
+.delete-question-btn { background: none; border: none; color: var(--color-danger); font-size: 1.5rem; cursor: pointer; line-height: 1; transition: color 0.3s; }
+.question-text, .question-procedure { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--color-border); background-color: var(--color-bg-input); color: var(--color-text-primary); resize: vertical; transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
+.question-text { min-height: 80px; }
+.question-procedure { min-height: 100px; }
+.options-container { margin: 1rem 0; display: grid; gap: 0.8rem; }
+.option-item { display: flex; align-items: center; }
+.option-item input[type="radio"] { margin-right: 12px; transform: scale(1.2); flex-shrink: 0; }
+.option-text { padding: 8px; border-radius: 4px; border: 1px solid var(--color-border); background-color: var(--color-bg-input); color: var(--color-text-primary); width: 100%; }
+
+/* Estilos de Imagen */
+.image-uploader { margin-top: 1rem; border-top: 1px solid var(--color-border); padding-top: 1rem; transition: border-color 0.3s; }
+.image-uploader label { display: inline-block; background-color: #333; padding: 8px 12px; border-radius: 6px; cursor: pointer; transition: background-color 0.3s; }
+.image-uploader input[type="file"] { display: none; }
+.image-preview { max-width: 200px; max-height: 150px; border-radius: 8px; margin-top: 1rem; display: block; border: 1px solid var(--color-border); }
+.hidden { display: none; } /* <-- ESTA ES LA REGLA AÑADIDA */
+
+/* Acciones Principales */
+.main-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; background-color: var(--color-bg-card); padding: 1rem; border-radius: 12px; position: sticky; bottom: 1rem; z-index: 10; transition: background-color 0.3s; }
+button { border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 600; padding: 0.8rem 1.5rem; transition: background-color 0.2s, color 0.3s; }
+.primary-btn { background-color: var(--color-accent-main); color: #000; }
+.primary-btn:hover { background-color: var(--color-accent-hover); }
+.secondary-btn { background-color: #333; color: var(--color-text-secondary); }
+
+.header-controls { display: flex; align-items: center; }
+</style>
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1 id="pageTitle">Crear Nuevo Nivel</h1>
+            <div class="header-controls">
+                <button class="back-btn" onclick="window.location.href='admin_dashboard.html'">Volver al Panel</button>
+            </div>
+        </header>
+
+        <div class="level-details-card">
+            <div class="form-group">
+                <label for="levelTitle">Título del Nivel</label>
+                <input type="text" id="levelTitle" placeholder="Ej: Suma de Enteros Positivos" required>
+            </div>
+            <div class="form-group">
+                <label for="levelDifficulty">Dificultad</label>
+                <input type="text" id="levelDifficulty" placeholder="Ej: Fácil, Medio, Difícil">
+            </div>
+        </div>
+
+        <h2>Preguntas del Nivel</h2>
+        <div id="questionsContainer">
+        </div>
+
+        <div class="main-actions">
+            <button id="addQuestionBtn" class="secondary-btn">+ Añadir Pregunta</button>
+            <button id="saveLevelBtn" class="primary-btn">Guardar Nivel</button>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://qiopngykkrpndatbywcm.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpb3BuZ3lra3JwbmRhdGJ5d2NtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3Nzg2MjgsImV4cCI6MjA3NTM1NDYyOH0.oN-LPkECH4V_9y20F4zPvlRlMVOAe0_pb5QQqLyf1zA';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// --- Selectores y Estado ---
+const pageTitle = document.getElementById('pageTitle');
+const levelTitleInput = document.getElementById('levelTitle');
+const levelDifficultyInput = document.getElementById('levelDifficulty');
+const questionsContainer = document.getElementById('questionsContainer');
+const addQuestionBtn = document.getElementById('addQuestionBtn');
+const saveLevelBtn = document.getElementById('saveLevelBtn');
+
+let levelId = null;
+let topicId = null;
+let currentUser = null;
+let appInitialized = false; // <-- CORRECCIÓN 1: Bandera para evitar doble inicialización
+
+// --- Verificación de sesión ---
+supabase.auth.onAuthStateChange((_event, session) => {
+    // CORRECCIÓN 1: Solo inicializar la app UNA VEZ
+    if (session && !appInitialized) {
+        appInitialized = true; // Marcamos que la app ya se inicializó
+        currentUser = session.user;
+        initializeApp();
+    } else if (!session) {
+        alert("Debes iniciar sesión para editar.");
+        window.location.href = 'login.html';
+    }
+});
+
+// --- Lógica principal de la página ---
+async function initializeApp() {
+    const params = new URLSearchParams(window.location.search);
+    levelId = params.get('id');
+    topicId = params.get('topic_id');
+
+    applyTheme(localStorage.getItem('theme') === 'light-mode');
+
+    if (levelId) {
+        pageTitle.textContent = 'Editar Nivel';
+        await loadLevelData(); // Usamos await para asegurar que los datos carguen
+    } else if (topicId) {
+        pageTitle.textContent = 'Crear Nuevo Nivel';
+        addQuestionCard();
+    } else {
+        alert("Falta el ID del nivel o del tema.");
+        window.location.href = 'admin_dashboard.html';
+    }
+}
+
+async function loadLevelData() {
+    const { data, error } = await supabase.from('library_levels').select('*').eq('id', levelId).single();
+    if (error) {
+        alert("Error cargando el nivel: " + error.message);
+        return;
+    }
+
+    levelTitleInput.value = data.title;
+    levelDifficultyInput.value = data.difficulty;
+    if (data.content && data.content.questions) {
+        renderQuestions(data.content.questions);
+    }
+}
+
+function renderQuestions(questions) {
+    questionsContainer.innerHTML = '';
+    questions.forEach(q => addQuestionCard(q));
+    renumberQuestions();
+}
+
+function renumberQuestions() {
+    const cards = document.querySelectorAll('.question-card');
+    cards.forEach((card, index) => {
+        card.querySelector('h4').textContent = `Pregunta ${index + 1}`;
+    });
+}
+
+function addQuestionCard(data = null) {
+    const questionId = `q_${Date.now()}_${Math.random()}`;
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.dataset.id = questionId;
+    card.dataset.imageUrl = data?.imageUrl || '';
+
+    card.innerHTML = `
+        <div class="question-header">
+            <h4>Pregunta</h4>
+            <button class="delete-question-btn">🗑️</button>
+        </div>
+        <div class="form-group">
+            <label>Texto de la pregunta</label>
+            <textarea class="question-text" placeholder="Escribe la pregunta...">${data?.text || ''}</textarea>
+        </div>
+        <div class="options-container">
+            <label>Opciones de Respuesta (marca la correcta)</label>
+            ${[0, 1, 2, 3].map(i => `
+                <div class="option-item">
+                    <input type="radio" name="correct_${questionId}" value="${i+1}" ${data?.correctAnswer == (i+1) ? 'checked' : ''}>
+                    <input type="text" class="option-text" placeholder="Opción ${i+1}" value="${data?.options?.[i] || ''}">
+                </div>
+            `).join('')}
+        </div>
+        <div class="form-group" style="margin-top: 1rem;">
+            <label>Explicación / Procedimiento (Opcional)</label>
+            <textarea class="question-procedure" placeholder="Explica aquí el paso a paso...">${data?.procedure || ''}</textarea>
+        </div>
+        <div class="image-uploader">
+            <label for="image-input-${questionId}">🖼️ Seleccionar Imagen</label>
+            <input type="file" class="image-input" id="image-input-${questionId}" accept="image/*">
+            <img src="${data?.imageUrl || ''}" class="image-preview ${data?.imageUrl ? '' : 'hidden'}">
+        </div>
+    `;
+    questionsContainer.appendChild(card);
+    renumberQuestions();
+
+    card.querySelector('.delete-question-btn').addEventListener('click', () => {
+        card.remove();
+        renumberQuestions();
+    });
+
+    card.querySelector('.image-input').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file || !currentUser) return;
+        
+        const preview = card.querySelector('.image-preview');
+        const originalLabelText = e.target.previousElementSibling.innerHTML;
+        e.target.previousElementSibling.innerHTML = 'Subiendo...';
+
+        const filePath = `${currentUser.id}/${Date.now()}-${file.name}`;
+        const { error } = await supabase.storage.from('question_images').upload(filePath, file);
+
+        if (error) {
+            alert("Error al subir imagen: " + error.message);
+            e.target.previousElementSibling.innerHTML = originalLabelText;
+        } else {
+            const { data: { publicUrl } } = supabase.storage.from('question_images').getPublicUrl(filePath);
+            card.dataset.imageUrl = publicUrl;
+            preview.src = publicUrl;
+            preview.classList.remove('hidden');
+            e.target.previousElementSibling.innerHTML = '✔️ Cambiar Imagen';
+        }
+    });
+}
+
+addQuestionBtn.addEventListener('click', () => addQuestionCard());
+
+saveLevelBtn.addEventListener('click', async () => {
+    const title = levelTitleInput.value.trim();
+    const difficulty = levelDifficultyInput.value.trim();
+    if (!title) {
+        alert("El título del nivel es obligatorio.");
+        return;
+    }
+
+    const questions = [];
+    document.querySelectorAll('.question-card').forEach(card => {
+        const text = card.querySelector('.question-text').value.trim();
+        const correctAnswerInput = card.querySelector('input[type="radio"]:checked');
+        const options = Array.from(card.querySelectorAll('.option-text')).map(input => input.value);
+        const imageUrl = card.dataset.imageUrl || null;
+        const procedure = card.querySelector('.question-procedure').value.trim();
+
+        if (text && correctAnswerInput) {
+            questions.push({
+                text,
+                options,
+                correctAnswer: parseInt(correctAnswerInput.value),
+                imageUrl,
+                procedure
+            });
+        }
+    });
+    
+    // CORRECCIÓN 2: Validar que haya al menos una pregunta completa
+    if (questions.length === 0 && document.querySelectorAll('.question-card').length > 0) {
+        alert("Debes completar al menos una pregunta (texto y respuesta correcta) para poder guardar el nivel.");
+        return;
+    }
+
+    const contentJson = { questions };
+    let error;
+
+    saveLevelBtn.disabled = true;
+    saveLevelBtn.textContent = 'Guardando...';
+
+    try {
+        if (levelId) {
+            ({ error } = await supabase.from('library_levels').update({ title, difficulty, content: contentJson }).eq('id', levelId));
+        } else {
+            ({ error } = await supabase.from('library_levels').insert([{ title, difficulty, topic_id: topicId, content: contentJson }]));
+        }
+
+        if (error) throw error;
+
+        alert("¡Nivel guardado con éxito!");
+        window.location.href = 'admin_dashboard.html';
+    } catch (err) {
+        alert("Error al guardar el nivel: " + err.message);
+    } finally {
+        saveLevelBtn.disabled = false;
+        saveLevelBtn.textContent = 'Guardar Nivel';
+    }
+});
+
+function applyTheme(isLightMode) {
+    document.body.classList.toggle('light-mode', isLightMode);
+}   
+    </script>
+</body>
+</html>
